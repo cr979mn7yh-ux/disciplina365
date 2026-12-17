@@ -238,7 +238,25 @@ export function consolidate(db, todayKey, now = new Date()) {
 // «Semántica» local: normalización, raíces simples y sinónimos del recuperador del mentor.
 // No hay modelo de embeddings en el dispositivo; se documenta como limitación.
 const stem = w => w.replace(/(aciones|ación|amente|mente|ando|iendo|ados|idas|idos|adas|ado|ido|ada|ida|ar|er|ir|es|s)$/, '');
-const terms = t => tokenize(t, { expand: true }).map(stem).filter(w => w.length > 2);
+// Sinónimos de la vida diaria de Edwin (complementan los del recuperador de principios).
+const LIFE_SYNONYMS = [
+  ['madrugar', 'levantarme', 'levantar', 'temprano', 'despertar', 'alarma', 'mañana'],
+  ['gimnasio', 'gym', 'entrenar', 'ejercicio', 'pesas', 'correr', 'caminar', 'cardio'],
+  ['redes', 'instagram', 'tiktok', 'youtube', 'teléfono', 'celular', 'pantalla', 'distracción'],
+  ['orar', 'oración', 'dios', 'biblia', 'devocional', 'iglesia', 'fe'],
+  ['procrastinar', 'postergar', 'aplazar', 'dejar', 'después', 'pereza'],
+  ['trading', 'operar', 'gráfico', 'velas', 'mercado', 'estrategia', 'backtest', 'journal', 'nasdaq'],
+  ['leer', 'lectura', 'libro', 'página', 'páginas'],
+  ['cansado', 'cansancio', 'agotado', 'sueño', 'dormir'],
+];
+const LIFE = new Map();
+for (const group of LIFE_SYNONYMS) { const st = [...new Set(group.flatMap(w => tokenize(w).map(stem)))]; for (const w of st) LIFE.set(w, st); }
+const terms = t => {
+  const base = tokenize(t, { expand: true }).map(stem).filter(w => w.length > 2);
+  const out = [...base];
+  for (const w of base) if (LIFE.has(w)) out.push(...LIFE.get(w));
+  return out;
+};
 
 export function searchMemory(db, query, { from = null, to = null, kinds = null, limit = 20, allowSensitive = true } = {}) {
   const items = [];

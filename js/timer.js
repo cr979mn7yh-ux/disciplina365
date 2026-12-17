@@ -5,7 +5,7 @@ const KEY = 'd365-timer';
 export function getTimer() {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
 }
-function set(t) { if (t) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY); }
+function set(t) { try { if (t) localStorage.setItem(KEY, JSON.stringify(t)); else localStorage.removeItem(KEY); } catch { /* almacenamiento lleno: el temporizador sigue en memoria */ } }
 
 export function startTimer(pillar, targetMin) {
   const t = { pillar, targetMin, startedAt: Date.now(), accumulatedMs: 0, running: true };

@@ -13,12 +13,12 @@ import { addLibraryItem, setLibraryStatus } from './core/library.js';
 import { mentorFor } from './ui/mentorui.js';
 import { getTimer, startTimer, pauseTimer, resumeTimer, stopTimer, discardTimer, elapsedMs, fmtClock } from './timer.js';
 import { askMentor, getApiKey, setApiKey, unlockApiKey, lockApiKey } from './ai.js';
-import { toast, formData, download, readFile, ICONS, esc } from './ui/util.js';
+import { toast, formData, download, readFile, ICONS, esc, lsGet, lsSet } from './ui/util.js';
 import * as V from './ui/views.js';
 import * as V2 from './ui/views2.js';
 import * as V3 from './ui/views3.js';
 import { evaluatePromises, evaluateInterventions, detectInterventions } from './core/engine.js';
-import { planToICS, weeklyAlertsICS, toMin } from './core/planner.js';
+import { planToICS, weeklyAlertsICS, toMin, wakeFor } from './core/planner.js';
 import { memSettings, currentConversation, startConversation, appendMessage, messagesOf, sessionHistory, memoryContext, consolidate, correctMemory, forgetMemory, forgetConversation, exportMemory, addMemory } from './core/memory.js';
 import { checkBudget, recordSpend } from './core/spend.js';
 import { createVault, openVault, sealVault, adStats, adSummary } from './core/autodominio.js';
@@ -83,7 +83,7 @@ export function render() {
     '': V2.home, mas: V2.more, plan: V2.plan, estricto: V2.strict, tiempo: V2.timeView, futuro: V2.future, promesas: V2.promises,
     diario: V2.diary, autodominio: V2.autodominio, control: V2.control,
     p: V.pillar, dios: V.god, telefono: V.phone, informes: V.reports, progreso: V.progress,
-    mentor: S.parts[1] === 'biblioteca' ? V3.library : S.parts[1] === 'config' ? V3.mentorConfig : V.mentor, ajustes: V.settings, manana: V.morning, noche: V.night, intercept: V.intercept,
+    mentor: S.parts[1] === 'memoria' ? V3.memoryView : S.parts[1] === 'biblioteca' ? V3.library : S.parts[1] === 'config' ? V3.mentorConfig : V.mentor, ajustes: V.settings, manana: V.morning, noche: V.night, intercept: V.intercept,
     import: V.importView, atajos: V.shortcuts, historial: V.historyView,
   }[S.route] || V2.home;
   try { view.innerHTML = fn(S); } catch (e) { console.error(e); view.innerHTML = `<div class="banner"><b>Error al mostrar esta sección.</b><p class="small">${esc(e.message)}</p><p class="small">Tus datos no se han perdido. <a href="#/">Volver al inicio</a></p></div>`; }
@@ -239,7 +239,7 @@ const ACT = {
   'ad-del-plan': async el => { S.ad.data.plans.splice(Number(el.dataset.i), 1); await adSave(); render(); },
   'ad-export': () => download(`autodominio-${today()}.json`, JSON.stringify(S.ad.data, null, 2)),
   'ad-delete-ask': () => { document.getElementById('ad-delete').innerHTML = '<form data-form="ad-delete" class="row" style="margin-top:10px"><input name="confirm" placeholder="Escribe ELIMINAR" style="flex:1"><button class="danger" type="submit">Eliminar definitivamente</button></form>'; },
-  'urge-start': () => { S.urge = { startedAt: Date.now() }; localStorage.setItem('d365-urge', JSON.stringify(S.urge)); render(); },
+  'urge-start': () => { S.urge = { startedAt: Date.now() }; lsSet('d365-urge', JSON.stringify(S.urge)); render(); },
   'kb-toggle': el => {
     const cur = new Set(S.db.settings.mentor.excluded || []);
     const id = el.dataset.id;
@@ -659,7 +659,23 @@ export async function notify(title, body, tag) {
 }
 
 function firedKey(id) { return `d365-fired-${today()}-${id}`; }
-function onceToday(id, fn) { if (localStorage.getItem(firedKey(id))) return; localStorage.setItem(firedKey(id), '1'); fn(); }
+// Una notificación sólo se marca como entregada si se mostró de verdad. Si falla se reintenta
+// (máximo 3 intentos por día) y el fallo queda registrado; nunca dos envíos simultáneos.
+const inFlight = new Set();
+const attempts = {};
+async function onceToday(id, fn) {
+  const k = firedKey(id);
+  if (lsGet(k) || inFlight.has(k) || (attempts[k] || 0) >= 3) return;
+  inFlight.add(k);
+  try {
+    const ok = await fn();
+    if (ok) lsSet(k, '1');
+    else {
+      attempts[k] = (attempts[k] || 0) + 1;
+      if (attempts[k] === 3) { addRecord(S.db, 'notifLog', { day: today(), tag: id, kind: 'fallida', at: new Date().toISOString() }); persist(); }
+    }
+  } finally { inFlight.delete(k); }
+}
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 
 function scheduler() {
@@ -671,7 +687,15 @@ function scheduler() {
   const sc = scoreDay(S.db, today());
   const M = mentorFor(S);
   const N = (kind, tag, arg) => { const n = M.notification(kind, arg); return notify(n.title, n.body, tag); };
-  if (mins >= hm(st.wakeTime) && mins < hm(st.wakeTime) + 120 && sc.pillars.god.status !== 'cumplido') {
+  const wake = hm(wakeFor(st, today()));
+  // Horario de descanso: entre la hora de dormir y la de despertar no se envía nada.
+  const resting = mins >= hm(st.sleepTime) || mins < wake;
+  const t = getTimer();
+  if (t?.running && t.targetMin && elapsedMs(t) >= t.targetMin * 60000) {
+    onceToday('timer-' + t.pillar + '-' + t.startedAt, async () => { const ok = await N('timer', 'timer', t.targetMin); navigator.vibrate?.(300); return ok; });
+  }
+  if (resting) return;
+  if (mins >= wake && mins < wake + 120 && sc.pillars.god.status !== 'cumplido') {
     onceToday('morning', () => N('morning', 'morning'));
   }
   if (mins >= 19 * 60 && sc.failed.length) onceToday('pending', () => N('pending', 'pending', sc.failed.length));
@@ -682,10 +706,6 @@ function scheduler() {
   const dow = new Date(today() + 'T12:00:00Z').getUTCDay();
   if (dow === ((st.churchDay + 6) % 7) && mins >= 20 * 60) onceToday('church', () => N('church', 'church', st.churchTime));
   if (dow === st.weeklyReportDay && mins >= hm(st.nightReviewTime)) onceToday('weekly', () => N('weekly', 'weekly'));
-  const t = getTimer();
-  if (t?.running && t.targetMin && elapsedMs(t) >= t.targetMin * 60000) {
-    onceToday('timer-' + t.pillar + '-' + t.startedAt, () => { N('timer', 'timer', t.targetMin); navigator.vibrate?.(300); });
-  }
 }
 
 function tick() {
@@ -726,7 +746,10 @@ async function boot() {
   await loadKB();
   if (!S.db.settings.createdAt) S.db.settings.createdAt = new Date().toISOString();
   try { S.urge = JSON.parse(localStorage.getItem('d365-urge')) || null; if (S.urge && Date.now() - S.urge.startedAt > 3600000) { S.urge = null; localStorage.removeItem('d365-urge'); } } catch { S.urge = null; }
-  const evaluated = evaluatePromises(S.db, today()).length + evaluateInterventions(S.db, today()).length;
+  const cons = consolidate(S.db, today());
+  const cur = currentConversation(S.db);
+  if (cur) { S.convId = cur.id; S.chat = messagesOf(S.db, cur.id).map(m => ({ role: m.role, content: m.content })); }
+  const evaluated = evaluatePromises(S.db, today()).length + evaluateInterventions(S.db, today()).length + cons.sessions + cons.chapters + cons.evaluated;
   if (evaluated) persist();
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
@@ -763,7 +786,7 @@ async function boot() {
   setInterval(scheduler, 30000); scheduler();
   // Cambio de día con la app abierta: se vuelve a dibujar a medianoche.
   let lastDay = today();
-  setInterval(() => { if (today() !== lastDay) { lastDay = today(); evaluatePromises(S.db, lastDay); evaluateInterventions(S.db, lastDay); persist(); render(); } }, 60000);
+  setInterval(() => { if (today() !== lastDay) { lastDay = today(); evaluatePromises(S.db, lastDay); evaluateInterventions(S.db, lastDay); consolidate(S.db, lastDay); persist(); render(); } }, 60000);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado', err));
   }

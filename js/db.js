@@ -65,9 +65,14 @@ async function idbWrite(snapshot) {
       }
       value.rev = Math.max(stored?.rev || 0, snapshot.baseRev || 0) + 1;
       delete value.baseRev;
-      if (stored) st.put(stored, PREV);
-      st.put(value, KEY);
-      result = { value, merged };
+      try {
+        if (stored) st.put(stored, PREV);
+        st.put(value, KEY);
+        result = { value, merged };
+      } catch (e) { // p. ej. DataCloneError o cuota: se anula la transacción completa
+        try { tx.abort(); } catch { /* ya abortada */ }
+        reject(e);
+      }
     };
     tx.oncomplete = () => resolve(result);
     tx.onerror = () => reject(tx.error);

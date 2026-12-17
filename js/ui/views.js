@@ -11,7 +11,9 @@ import { addDays, lastNDays, humanDay, humanMonth, hhmm, monthKey, weekdayOfKey 
 import { BOOKS, PLANS, planReading, verseOfDay } from '../core/bible.js';
 import { getTimer, elapsedMs, fmtClock } from '../timer.js';
 import { decryptText } from '../core/crypto.js';
-import { getApiKey } from '../ai.js';
+import { getApiKey, hasApiKey, keyLocked, keyMode } from '../ai.js';
+import { memSettings } from '../core/memory.js';
+import { spendSummary, budgetOf } from '../core/spend.js';
 import { today } from '../app.js';
 import * as V2 from './views2.js';
 import { adStats, adSummary } from '../core/autodominio.js';
@@ -390,7 +392,7 @@ export function reports(S) {
     ${adReportLine(S)}
     <div class="card section"><h3>Ajustes para la próxima semana</h3>${w.adjustments.length ? `<ul>${w.adjustments.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="muted">Sin ajustes críticos. Mantén el estándar.</p>'}
       <h3 style="margin-top:14px">Reflexión espiritual (opcional)</h3><p class="small muted">¿Hiciste espacio para Dios esta semana? ¿Qué ocupó ese espacio cuando no lo hiciste? Escríbelo en tu diario privado.</p>
-      ${getApiKey() ? '<button class="sm" data-act="ask" data-q="Analiza mi última semana completa: consistencia en los cuatro pilares, patrones de procrastinación, horarios problemáticos, si estoy mejorando o empeorando, y propón ajustes concretos para la próxima semana.">Análisis profundo con el mentor de IA</button>' : ''}</div>`;
+      ${hasApiKey() ? '<button class="sm" data-act="ask" data-q="Analiza mi última semana completa: consistencia en los cuatro pilares, patrones de procrastinación, horarios problemáticos, si estoy mejorando o empeorando, y propón ajustes concretos para la próxima semana.">Análisis profundo con el mentor de IA</button>' : ''}</div>`;
   }
   const mk = S.params.m || monthKey(t);
   const m = monthlyReport(S.db, mk, t);
@@ -409,7 +411,7 @@ export function reports(S) {
     ${PILLARS.map(p => `<tr><td>${PILLAR_INFO[p].name}</td><td class="num">${fmtAmount(p, c.pillars[p].amount)}</td><td class="num">${fmtAmount(p, pv.pillars[p].amount)}</td><td class="num ok">${c.pillars[p].daysMet}</td><td class="num ${c.pillars[p].daysFailed ? 'bad' : ''}">${c.pillars[p].daysFailed}</td></tr>`).join('')}</table></div>
   ${adReportLine(S)}
   <div class="card section"><h3>Compromisos incumplidos</h3>${m.failures.length ? `<ul class="list small">${m.failures.map(f => `<li><span>${f.day}</span><span class="bad">${f.failed.map(p => PILLAR_INFO[p].short).join(', ') || 'parcial'} · ${f.score}</span></li>`).join('')}</ul>` : '<p class="muted small">Ninguno con datos registrados.</p>'}
-  ${getApiKey() ? `<button class="sm" data-act="ask" data-q="Haz una auditoría integral de mi mes ${esc(mk)}: avances, compromisos incumplidos, comparación con el mes anterior y oportunidades de mejora concretas.">Auditoría con el mentor de IA</button>` : ''}</div>`;
+  ${hasApiKey() ? `<button class="sm" data-act="ask" data-q="Haz una auditoría integral de mi mes ${esc(mk)}: avances, compromisos incumplidos, comparación con el mes anterior y oportunidades de mejora concretas.">Auditoría con el mentor de IA</button>` : ''}</div>`;
 }
 
 function adReportLine(S) {
@@ -462,17 +464,33 @@ const QUESTIONS = ['¿Estoy siendo disciplinado?', '¿Cuánto tiempo desperdici�
   '¿Qué patrones de autosabotaje estoy repitiendo?', '¿Estoy mejorando?', '¿Qué debo corregir mañana?', '¿Mis acciones son coherentes con mis ambiciones y valores?'];
 
 export function mentor(S) {
-  const hasKey = !!getApiKey();
+  const locked = keyLocked();
+  const hasKey = hasApiKey() && !locked;
+  const ms = memSettings(S.db);
+  const sp = spendSummary(S.db, today()), bud = budgetOf(S.db);
   const rep = dailyReport(S.db, today());
   const local = verdictFor(S, rep, { fails: consecutiveFailures(S.db, addDays(today(), -1)) });
   const lv = mentorFor(S).ctx.intensity;
-  return `<div class="row between"><h1>Mentor</h1><div class="row"><a class="btn sm" href="#/mentor/config">Personalidad · nivel ${lv.level}${lv.adapted ? ' (adaptado)' : ''}</a><a class="btn sm" href="#/mentor/biblioteca">Biblioteca</a></div></div>
+  return `<div class="row between"><h1>Mentor</h1><div class="row"><a class="btn sm" href="#/mentor/config">Personalidad · nivel ${lv.level}${lv.adapted ? ' (adaptado)' : ''}</a><a class="btn sm" href="#/mentor/memoria">Memoria</a><a class="btn sm" href="#/mentor/biblioteca">Biblioteca</a></div></div>
   <div class="card mentor section"><h3>Evaluación local (sin internet)</h3>${local.map(l => `<p>${esc(l)}</p>`).join('')}</div>
-  ${hasKey ? '' : `<div class="banner neutral section"><b>Conversación con IA desactivada.</b><p class="small">Para conversar con el mentor usando tus estadísticas reales, añade una clave de la API de Anthropic en <a href="#/ajustes">Ajustes</a>. Cada pregunta cuesta aproximadamente entre 3 y 10 centavos de dólar con Opus 5.5 (unos 6.000 tokens de contexto más la respuesta). Sin clave, todas las reglas, advertencias e informes siguen funcionando.</p></div>`}
+  ${locked ? `<form class="banner neutral section row" data-form="key-unlock"><b>Tu clave está cifrada.</b><input name="pass" type="password" placeholder="Frase de la clave" autocomplete="current-password" style="flex:1"><button type="submit">Desbloquear</button></form>` : ''}
+  ${hasKey || locked ? '' : `<div class="banner neutral section"><b>Conversación con IA desactivada.</b><p class="small">Para conversar con el mentor usando tus estadísticas reales, añade una clave de la API de Anthropic en <a href="#/ajustes">Ajustes</a>. Cada pregunta cuesta aproximadamente entre 3 y 10 centavos de dólar con Opus 5.5 (unos 6.000 tokens de contexto más la respuesta). Sin clave, todas las reglas, advertencias e informes siguen funcionando.</p></div>`}
   <div class="section"><div class="checks">${QUESTIONS.map(q => `<button class="sm" data-act="ask" data-q="${esc(q)}" ${hasKey && !S.busy ? '' : 'disabled'}>${esc(q)}</button>`).join('')}</div></div>
   <div class="chat section">${S.chat.map(m => `<div class="msg ${m.role === 'user' ? 'user' : 'ai'}">${esc(m.content) || '<span class="muted">Pensando…</span>'}${m.quality && !m.quality.ok ? `<div class="small bad" style="margin-top:6px">Autoevaluación: esta respuesta no cumplió el protocolo del mentor (${esc(m.quality.issues.map(i => i.msg).join(' '))}). No la tomes como válida.</div>` : ''}</div>`).join('')}</div>
-  <form data-form="chat" class="row section"><input name="q" placeholder="Pregúntale a tu mentor…" style="flex:1" ${hasKey ? '' : 'disabled'}><button class="primary" type="submit" ${hasKey && !S.busy ? '' : 'disabled'}>Enviar</button>${S.chat.length ? '<button class="ghost" data-act="chat-clear">Limpiar</button>' : ''}</form>
+  <form data-form="chat" class="row section"><input name="q" placeholder="Pregúntale a tu mentor…" style="flex:1" ${hasKey ? '' : 'disabled'}><button class="primary" type="submit" ${hasKey && !S.busy ? '' : 'disabled'}>Enviar</button>${S.chat.length ? '<button class="ghost" data-act="chat-clear">Nueva conversación</button>' : ''}</form>
+  <p class="small muted">Memoria: ${ms.enabled ? `<b>activada</b>: la conversación se guarda en este dispositivo y el mentor recuerda compromisos y sesiones anteriores (lo íntimo o espiritual personal ${ms.keepSensitive ? 'se conserva' : 'no se conserva'} y ${ms.sendSensitive ? 'sí' : 'no'} se envía a la IA).` : 'desactivada: nada de la conversación se guarda.'} <a href="#/mentor/memoria">Ver y gestionar lo que recuerda</a>. Gasto este mes: ${sp.monthUSD.toFixed(2)} de ${bud.monthlyUSD} USD · ${sp.todayCalls}/${bud.dailyRequests} consultas hoy.</p>
   <p class="small muted">Se envía a Claude un resumen agregado de tus registros (puntuaciones, minutos, estados, temas de trading). Tu diario espiritual ${S.db.settings.mentor.includeJournal ? '<b>sí se incluye</b> porque lo activaste' : 'no se envía'}. Modelo: ${esc(S.db.settings.mentor.model)}.</p>`;
+}
+
+function budgetForm(S) {
+  const b = budgetOf(S.db), sp = spendSummary(S.db, today());
+  return `<form class="stack" data-form="budget"><h4>Presupuesto y gasto</h4>
+    <p class="small muted">Este mes: <b>${sp.monthUSD.toFixed(3)} USD</b> en ${sp.monthCalls} consultas (estimado con los precios públicos y los tokens que devuelve la API). Total histórico: ${sp.totalUSD.toFixed(2)} USD. Si una consulta no cabe en el presupuesto, la app no la envía.</p>
+    <div class="fields"><div><label>Presupuesto mensual (USD)</label><input name="monthlyUSD" type="number" step="0.5" min="0" value="${b.monthlyUSD}"></div>
+    <div><label>Consultas por día</label><input name="dailyRequests" type="number" min="0" value="${b.dailyRequests}"></div>
+    <div><label>Máx. tokens de respuesta</label><input name="maxOutputTokens" type="number" min="1024" max="16000" value="${b.maxOutputTokens}"></div>
+    <div><label>Segundos entre consultas</label><input name="minSecondsBetween" type="number" min="0" value="${b.minSecondsBetween}"></div></div>
+    <button type="submit">Guardar presupuesto</button></form>`;
 }
 
 // ---------- Ajustes ----------
@@ -497,9 +515,14 @@ export function settings(S) {
     <button type="submit">Guardar preferencias</button></form>
 
   <div class="grid g2 section">
-    <form class="card stack" data-form="apikey"><h3>Mentor de IA (Claude)</h3>
-      <p class="small muted">${getApiKey() ? 'Clave configurada en este dispositivo.' : 'Sin clave. Créala en console.anthropic.com → API Keys y pon un límite de gasto mensual.'} La clave se guarda sólo en este navegador y nunca se exporta.</p>
-      <input name="key" type="password" placeholder="sk-ant-…" autocomplete="off"><div class="row"><button type="submit">Guardar clave</button>${getApiKey() ? '<button class="danger" data-act="api-key-clear">Eliminar clave</button>' : ''}</div></form>
+    <div class="card stack"><h3>Mentor de IA (Claude)</h3>
+      <form class="stack" data-form="apikey">
+      <p class="small muted">${{ none: 'Sin clave.', local: 'Clave guardada en este dispositivo.', session: 'Clave sólo para esta sesión.', encrypted: keyLocked() ? 'Clave cifrada (bloqueada).' : 'Clave cifrada (desbloqueada en esta sesión).' }[keyMode()]} Usa una clave exclusiva para esta app, con límite de gasto en console.anthropic.com: ese límite es el único que nadie puede saltarse. La clave nunca se exporta ni se sincroniza.</p>
+      <input name="key" type="password" placeholder="sk-ant-…" autocomplete="off">
+      <select name="mode"><option value="encrypted">Cifrada con una frase (recomendado)</option><option value="session">Sólo mientras la app esté abierta</option><option value="local">Guardada sin cifrar en este dispositivo</option></select>
+      <input name="pass" type="password" placeholder="Frase para cifrar (si eliges cifrada)" autocomplete="new-password">
+      <div class="row"><button type="submit">Guardar clave</button>${hasApiKey() ? '<button class="danger" data-act="api-key-clear">Eliminar clave</button>' : ''}${keyMode() === 'encrypted' && !keyLocked() ? '<button class="ghost" data-act="key-lock">Bloquear</button>' : ''}</div></form>
+      ${budgetForm(S)}</div>
     <div class="card stack"><h3>Notificaciones</h3><p class="small muted">Permiso: <b>${esc(notif)}</b>. En iPhone las notificaciones web sólo funcionan con la app instalada en la pantalla de inicio y no se pueden programar con la app cerrada; para recordatorios fiables usa los Atajos de iOS.</p>
       <div class="row"><button data-act="notif-perm">Permitir notificaciones</button><button data-act="notif-test">Probar</button></div><a class="btn" href="#/atajos">Configurar recordatorios y monitoreo con Atajos</a></div>
   </div>

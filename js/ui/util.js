@@ -1,5 +1,9 @@
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// localStorage sin excepciones: si está lleno o bloqueado, la app sigue funcionando.
+export function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+export function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+
 export function toast(msg, ms = 2600) {
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;

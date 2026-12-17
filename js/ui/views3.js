@@ -3,6 +3,7 @@ import { esc } from './util.js';
 import { IDENTITY, INTENSITY, identityFingerprint, effectiveIntensity, DEFAULT_PROFILE } from '../core/personality.js';
 import { LIB_KINDS, LIB_STATUS, searchLibrary } from '../core/library.js';
 import { today } from '../app.js';
+import { memSettings, memoryPanel, searchMemory, KINDS } from '../core/memory.js';
 
 export function mentorConfig(S) {
   const m = S.db.settings.mentor;
@@ -96,4 +97,38 @@ function principlesSection(S) {
         ${p.speaker && !/gal[ií]ndez/i.test(p.speaker) ? `<div class="muted">Origen: ${esc(p.speaker)}</div>` : ''}
         <div class="muted">${(p.sources || []).slice(0, 3).map(sourceLink).filter(Boolean).join(' · ')}</div>
         <div><button class="sm ${ex.has(p.id) ? '' : 'ghost'}" data-act="kb-toggle" data-id="${esc(p.id)}">${ex.has(p.id) ? 'Volver a usar' : 'No aplica a mí'}</button></div></div></details>`).join('') || '<p class="small muted">Sin principios para este filtro.</p>'}</div>`;
+}
+
+// ---------- Memoria del mentor: panel transparente ----------
+const STATUS_PILL = { pendiente: '', cumplido: 'ok', parcial: 'warn', incumplido: 'bad', 'sin-medir': '' };
+export function memoryView(S) {
+  const t = today();
+  const ms = memSettings(S.db);
+  const P = memoryPanel(S.db, t);
+  const q = S.memQuery || { q: '', from: null, to: null };
+  const results = (q.q || q.from || q.to) ? searchMemory(S.db, q.q, { from: q.from, to: q.to, limit: 30 }) : null;
+  const memItem = m => `<li><div style="flex:1"><div><b>${esc(m.day || '')}</b> ${m.status ? `<span class="pill ${STATUS_PILL[m.status] || ''}">${esc(m.status)}</span>` : ''} ${m.sensitive ? '<span class="pill">privado</span>' : ''} ${m.pinned ? '<span class="pill ok">fijado</span>' : ''} ${m.corrected ? '<span class="pill">corregido</span>' : ''}</div>
+    <div>${esc(m.text)}</div>${m.outcome ? `<div class="small muted">Medido el ${esc(m.outcome.evaluatedOn)}: ${m.outcome.daysOk}/${m.outcome.days} días cumplidos</div>` : ''}
+    <details class="small"><summary>Corregir</summary><form data-form="mem-edit" class="row"><input type="hidden" name="id" value="${esc(m.id)}"><input name="text" value="${esc(m.text)}" style="flex:1"><button type="submit" class="sm">Guardar</button></form></details></div>
+    <div class="stack"><button class="sm ghost" data-act="mem-pin" data-id="${esc(m.id)}">${m.pinned ? 'Soltar' : 'Fijar'}</button><button class="sm danger" data-act="mem-forget" data-id="${esc(m.id)}">Olvidar</button></div></li>`;
+  const list = (title, arr, empty) => `<div class="card section"><h3>${title} (${arr.length})</h3>${arr.length ? `<ul class="list">${arr.slice(0, 50).map(memItem).join('')}</ul>` : `<p class="small muted">${empty}</p>`}</div>`;
+  return `<div class="row between"><h1>Memoria del mentor</h1><a class="btn sm" href="#/mentor">Volver</a></div>
+  <p class="muted small">Todo lo que el mentor recuerda de ti, sin ventanas de 30 o 60 días: nada caduca. Vive sólo en este dispositivo (y en tus copias). A la IA sólo se envía una selección relevante de hasta ${ms.budgetChars} caracteres por consulta. ${P.stats.messages} mensajes y ${P.stats.memories} recuerdos guardados.</p>
+  <form class="card section stack" data-form="mem-settings"><h3>Consentimiento</h3>
+    <div class="checks"><label><input type="checkbox" name="enabled" ${ms.enabled ? 'checked' : ''}>Guardar mis conversaciones con el mentor</label>
+    <label><input type="checkbox" name="keepSensitive" ${ms.keepSensitive ? 'checked' : ''}>Conservar también lo íntimo y lo espiritual personal (desactivado: se guarda sólo una marca, sin el texto)</label>
+    <label><input type="checkbox" name="sendSensitive" ${ms.sendSensitive ? 'checked' : ''}>Permitir que esos recuerdos privados se envíen a la IA cuando sean relevantes</label></div>
+    <div class="fields"><div><label>Presupuesto de memoria por consulta (caracteres)</label><input name="budgetChars" type="number" min="800" max="12000" value="${ms.budgetChars}"></div></div>
+    <div class="row"><button type="submit">Guardar</button><button class="ghost" data-act="mem-consolidate">Consolidar ahora</button><button class="ghost" data-act="mem-export">Exportar memoria (JSON)</button></div></form>
+  <form class="card section stack" data-form="mem-search"><h3>Buscar en tu historia</h3>
+    <div class="row"><input name="q" value="${esc(q.q)}" placeholder="p. ej. levantarme temprano, gimnasio, redes…" style="flex:2"><input name="from" type="date" value="${esc(q.from || '')}"><input name="to" type="date" value="${esc(q.to || '')}"><button type="submit">Buscar</button></div>
+    <p class="small dim">Busca por significado aproximado (sinónimos y raíces de palabras) y por fechas. Sin texto, lista por orden cronológico.</p>
+    ${results ? (results.length ? `<ul class="list">${results.map(r => `<li><div><b>${esc(r.day || '')}</b> <span class="pill">${esc(r.type === 'mensaje' ? r.kind : KINDS[r.kind] || r.kind)}</span><div class="small">${esc(r.text.slice(0, 300))}</div></div>${r.convId ? `<button class="sm ghost" data-act="conv-open" data-id="${esc(r.convId)}">Abrir</button>` : ''}</li>`).join('')}</ul>` : '<p class="small muted">Nada encontrado.</p>') : ''}</form>
+  ${P.contradictions.length ? `<div class="card section mentor"><h3>Contradicciones entre lo que dijiste y lo que hiciste</h3><ul>${P.contradictions.map(c => `<li>${esc(c.text)}${c.examples.length ? `<div class="small muted">${c.examples.map(esc).join('<br>')}</div>` : ''}</li>`).join('')}</ul></div>` : ''}
+  <form class="card section row" data-form="mem-add"><select name="kind"><option value="hecho">Algo que el mentor debe saber</option><option value="compromiso">Un compromiso</option></select><input name="text" placeholder="p. ej. Los martes salgo tarde de la universidad" style="flex:1"><button type="submit">Añadir</button></form>
+  ${list('Compromisos', P.commitments, 'Cuando le digas al mentor «voy a…», «me comprometo a…» o «desde mañana…», queda aquí y se mide con tus registros.')}
+  ${list('Acciones correctivas del mentor', P.recommendations, 'Las acciones que te indique el mentor aparecerán aquí con su resultado.')}
+  ${list('Hechos que el mentor tiene presentes', P.facts, 'Nada todavía.')}
+  ${list('Tu historia (capítulos mensuales)', P.chapters, 'Se escribe sola al terminar cada mes, con tus datos reales.')}
+  <div class="card section"><h3>Sesiones (${P.conversations.length})</h3>${P.conversations.length ? `<ul class="list">${P.conversations.slice(0, 60).map(c => `<li><div style="flex:1"><b>${esc(c.day)}</b> ${c.sensitive ? '<span class="pill">privada</span>' : ''} ${esc(c.title || 'Conversación')}<div class="small muted">${esc(c.summary || `${c.count || 0} mensajes`)}</div></div><div class="stack"><button class="sm" data-act="conv-open" data-id="${esc(c.id)}">Abrir</button><button class="sm danger" data-act="conv-forget" data-id="${esc(c.id)}">Olvidar</button></div></li>`).join('')}</ul>` : '<p class="small muted">Aún no hay conversaciones guardadas.</p>'}</div>`;
 }
