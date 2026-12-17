@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0.0",
- "generated_at": "2026-12-16",
+ "generated_at": "2026-12-17",
  "description": "Base de conocimiento PÚBLICA del mentor de Disciplina 365: principios sintetizados (no citas) a partir de contenido público de José Galíndez. No contiene datos personales.",
  "disclaimer": "Síntesis originales para un mentor inspirado en principios públicos de José Galíndez. No son declaraciones de José Galíndez ni deben presentarse como tales.",
  "sources": [
@@ -129,6 +129,30 @@
    "title": "POV Podcast — José Galíndez: la estafa universitaria...",
    "url": "https://www.youtube.com/watch?v=peNjL3Ljpws",
    "date": "2025-01-25"
+  },
+  {
+   "key": "DLIVE",
+   "title": "Desenmascarando el Fracaso — Live Stream (título original del libro)",
+   "url": "https://www.youtube.com/watch?v=kf1eLXZywq8",
+   "date": "2022-08-29"
+  },
+  {
+   "key": "LIB",
+   "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+   "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+   "date": "2024-02-19"
+  },
+  {
+   "key": "H24F",
+   "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+   "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+   "date": "2024-03-22"
+  },
+  {
+   "key": "LCP",
+   "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+   "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+   "date": "2024-02-20"
   }
  ],
  "principles": [
@@ -743,11 +767,27 @@
      "date": "2021-12-22",
      "timestamp": "0:05",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "16:15",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "20:12",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Recurrente.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 6,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1607,11 +1647,19 @@
      "date": "2022-01-13",
      "timestamp": "4:07",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "8:08",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP41, EP28.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 3,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1661,11 +1709,27 @@
      "date": "2022-08-19",
      "timestamp": "8:14",
      "speaker": "José y Javier De Jesús"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "28:34",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "16:12",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP28, Filosofando.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1825,11 +1889,35 @@
      "date": "2023-01-11",
      "timestamp": "20:18",
      "speaker": "Javier De Jesús (invitado)"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "4:05",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "20:21",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LCP",
+     "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+     "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+     "date": "2024-02-20",
+     "timestamp": "4:06",
+     "speaker": "Carlos Figueroa (resumen secundario)"
     }
    ],
    "context": "EP7, EP86.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1938,11 +2026,19 @@
      "date": "2021-05-26",
      "timestamp": "1:07:01",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "48:33",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP20, EP22, Café en Mano.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2077,11 +2173,19 @@
      "date": "2021-05-26",
      "timestamp": "54:32",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LCP",
+     "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+     "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+     "date": "2024-02-20",
+     "timestamp": "2:04",
+     "speaker": "Carlos Figueroa (resumen secundario)"
     }
    ],
    "context": "EP76, Café en Mano.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 3,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2242,11 +2346,19 @@
      "date": "2024-05-29",
      "timestamp": "8:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "52:34",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Café en Mano, EP5, EP157.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2492,11 +2604,19 @@
      "date": "2022-04-05",
      "timestamp": "8:14",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "32:37",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Filosofando, EP86, EP44.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2872,6 +2992,367 @@
     "cansado",
     "dormir",
     "exhausto"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-048",
+   "category": "fracaso",
+   "title": "Redefine el fracaso: es un bache, no una tumba",
+   "description": "Caer no es el final; fracasar de verdad es no levantarse. Cada quien debe definir qué es fracaso según su propia meta.",
+   "interpretation": "Una caída se mide contra la meta que Edwin eligió, no contra la opinión ajena ni contra un día perfecto. La pregunta útil es qué hace ahora.",
+   "foundation": "Idea que da origen al libro (título original «Desenmascarando el fracaso»): le enseñaron que fracasar era caer en una tumba; su redefinición empezó cuando su padre le quitó las rueditas de la bicicleta y la confirmó con 36 solicitudes hasta ser supervisor.",
+   "sources": [
+    {
+     "source_key": "DLIVE",
+     "title": "Desenmascarando el Fracaso — Live Stream (título original del libro)",
+     "url": "https://www.youtube.com/watch?v=kf1eLXZywq8",
+     "date": "2022-08-29",
+     "timestamp": "15:32",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "4:05",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "8:08",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "12:12",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LCP",
+     "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+     "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+     "date": "2024-02-20",
+     "timestamp": "2:04",
+     "speaker": "Carlos Figueroa (resumen secundario)"
+    }
+   ],
+   "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
+   "confidence": "alta",
+   "recurrence": 4,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Edwin dice que fracasó o que ya lo arruinó",
+    "Racha rota",
+    "Operación perdedora o día malo",
+    "Vergüenza tras recaída"
+   ],
+   "confrontation_questions": [
+    "¿Te caíste en un bache o te estás acostando en una tumba que tú mismo cavaste?",
+    "Según TU meta, ¿qué parte de esto es realmente fracaso y qué parte es una caída?"
+   ],
+   "corrective_actions": [
+    "Escribir en una línea qué pasó y qué aprendiste, y registrar la versión mínima del pilar hoy mismo",
+    "Definir por escrito qué significa fracaso y éxito para este pilar este mes"
+   ],
+   "limitations": "No sirve para minimizar daños reales ni para justificar repetir el mismo error: levantarse incluye corregir.",
+   "pillars": [
+    "todos"
+   ],
+   "keywords": [
+    "fracaso",
+    "fracasé",
+    "caída",
+    "caer",
+    "levantarse",
+    "levantarme",
+    "arruiné",
+    "tumba",
+    "bache",
+    "redefinir"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-049",
+   "category": "planificacion",
+   "title": "Deja de pulir el plan y ejecuta",
+   "description": "Planificar es necesario, pero llega un punto en que seguir puliendo el plan es una forma de no actuar.",
+   "interpretation": "Si el plan ya dice qué, cuándo y cuánto, otra vuelta al plan es procrastinación disfrazada.",
+   "foundation": "En la presentación del libro dice que aborrece al que planifica y no actúa; cuenta que el muralista Alexis Díaz tuvo que 'abandonar la obra' para terminarla. Si él hubiera seguido puliendo, el libro nunca habría salido.",
+   "sources": [
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "8:08",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "12:11",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LCP",
+     "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+     "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+     "date": "2024-02-20",
+     "timestamp": "4:06",
+     "speaker": "Carlos Figueroa (resumen secundario)"
+    },
+    {
+     "source_key": "EP41",
+     "title": "MINDSET EP. 41 — Las Condiciones Nunca Serán Perfectas",
+     "url": "https://www.youtube.com/watch?v=I64JYqzXkvo",
+     "date": "2022-03-15",
+     "timestamp": "6:11",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
+   "confidence": "alta",
+   "recurrence": 3,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Edwin reescribe su plan de trading una y otra vez sin operar en simulador",
+    "Reorganiza horarios en vez de cumplirlos",
+    "Investiga la 'rutina perfecta'"
+   ],
+   "confrontation_questions": [
+    "¿Qué te falta del plan, de verdad, para dar el primer paso hoy?",
+    "¿Cuántas versiones de este plan llevas y cuántas veces lo ejecutaste?"
+   ],
+   "corrective_actions": [
+    "Congelar el plan actual 7 días y ejecutar el primer paso en las próximas 24 horas",
+    "Poner fecha de revisión del plan en vez de revisarlo cada día"
+   ],
+   "limitations": "No aplica a la gestión de riesgo en trading: el plan de riesgo se respeta siempre; lo que no se vale es usar el plan como excusa para no practicar.",
+   "pillars": [
+    "trading",
+    "todos"
+   ],
+   "keywords": [
+    "plan",
+    "planificar",
+    "planificación",
+    "pulir",
+    "organizar",
+    "horario",
+    "estrategia"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-050",
+   "category": "soltar",
+   "title": "Suelta lo que te cuesta más sostener que dejar ir",
+   "description": "Todos sabemos qué hábitos, lugares o personas nos dañan; el problema no es saberlo sino decidir soltarlo. Cuando sostener algo cuesta más que dejarlo, toca soltar.",
+   "interpretation": "El mentor no le descubre a Edwin lo que le daña: le pregunta qué ya sabe y le exige una decisión consciente, aunque el proceso no sea inmediato.",
+   "foundation": "Parte del libro sobre soltar, explicada en la presentación con el ejemplo de la cajetilla de cigarrillos: la advertencia está escrita y aun así se fuma. Coincide con su consejo de mirar lo que la gente hace, no lo que dice.",
+   "sources": [
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "12:11",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "32:37",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "LCP",
+     "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
+     "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
+     "date": "2024-02-20",
+     "timestamp": "6:08",
+     "speaker": "Carlos Figueroa (resumen secundario)"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "36:23",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
+   "confidence": "alta",
+   "recurrence": 3,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Hábito que Edwin sabe que le daña (apps, impulsos, trasnochar)",
+    "Círculo que lo aleja de sus compromisos",
+    "Aferrarse a una estrategia de trading que no funciona"
+   ],
+   "confrontation_questions": [
+    "¿Qué te está costando sostener esto, en tiempo, dinero, paz o fe?",
+    "Si ya sabes que te daña, ¿qué estás esperando para decidir?"
+   ],
+   "corrective_actions": [
+    "Nombrar una cosa concreta a soltar y una barrera para hoy (borrar la app, bloquear horario, no ir a ese lugar)",
+    "Revisar en 7 días con datos si la barrera funcionó"
+   ],
+   "limitations": "No es consejo para cortar relaciones familiares; José habla de su caso personal. El mentor no recomienda alejarse de personas concretas: ayuda a Edwin a evaluar con hechos.",
+   "pillars": [
+    "autodominio",
+    "todos"
+   ],
+   "keywords": [
+    "soltar",
+    "dejar ir",
+    "daña",
+    "dañando",
+    "hábito",
+    "adicción",
+    "círculo",
+    "tóxico",
+    "aferrado",
+    "vicio"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-051",
+   "category": "compromiso_publico",
+   "title": "Haz público tu objetivo, pero sal a buscarlo",
+   "description": "Anunciar una meta crea una presión útil (función de compromiso), pero decirlo sin moverse no logra nada.",
+   "interpretation": "Edwin puede usar a alguien de confianza o la propia app como testigo, siempre que el anuncio vaya con fecha y acción.",
+   "foundation": "José hizo públicos el libro, los Coca-Cola y su restaurante antes de tenerlos; en la presentación aclara que si te quedas sentado no llegas. Dice que echarse atrás le habría quitado validez a lo que predica.",
+   "sources": [
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "28:34",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "24:15",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
+   "confidence": "media",
+   "recurrence": 2,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Edwin quiere una meta grande pero la guarda para no 'quedar mal'",
+    "Edwin anuncia metas sin plan de ejecución"
+   ],
+   "confrontation_questions": [
+    "¿Quién sabe de este compromiso además de ti, y cuándo te va a pedir cuentas?",
+    "¿Qué hiciste esta semana que respalde lo que anunciaste?"
+   ],
+   "corrective_actions": [
+    "Registrar la meta en la app con fecha y una acción semanal verificable",
+    "Elegir un testigo de confianza y fijar la fecha de rendición de cuentas"
+   ],
+   "limitations": "El anuncio es una herramienta, no una virtud. No hacer públicos datos íntimos (AUTODOMINIO).",
+   "pillars": [
+    "todos"
+   ],
+   "keywords": [
+    "público",
+    "anunciar",
+    "testigo",
+    "rendir cuentas",
+    "accountability",
+    "meta"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-052",
+   "category": "constancia",
+   "title": "Meta mínima diaria con el mismo estándar cada día",
+   "description": "Divide la meta grande en una cuota diaria mínima; si un día haces más, al siguiente igual cumples la cuota.",
+   "interpretation": "Lo que se adelanta un día no paga el día siguiente. Encaja con las cuotas fijas de los pilares de Edwin.",
+   "foundation": "Así dice José que escribió el libro: un manuscrito de 40.000–60.000 palabras repartido en mínimos de 300–600 palabras diarias; cambiaba de entorno para producir.",
+   "sources": [
+    {
+     "source_key": "LIB",
+     "title": "FINALMENTE SUCEDIÓ — Presentación del libro «¿Por qué estás donde estás?»",
+     "url": "https://www.youtube.com/watch?v=s4dRCJpyqDw",
+     "date": "2024-02-19",
+     "timestamp": "40:54",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "H24F",
+     "title": "Hablando a 24 Frames EP 189 — José Galíndez (lanzamiento del libro)",
+     "url": "https://www.youtube.com/watch?v=QNLwGsU3GwU",
+     "date": "2024-03-22",
+     "timestamp": "44:29",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
+   "confidence": "media",
+   "recurrence": 2,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "'Ayer hice doble, hoy no hace falta'",
+    "'Mañana compenso'",
+    "Proyectos grandes (tesis, estudio de trading)"
+   ],
+   "confrontation_questions": [
+    "¿El exceso de ayer te exonera de tu compromiso de hoy?",
+    "¿Cuál es tu cuota mínima diaria para esto?"
+   ],
+   "corrective_actions": [
+    "Fijar la cuota mínima diaria y cumplirla hoy aunque ayer hayas hecho más",
+    "Si el entorno no ayuda, cambiar de lugar antes de empezar"
+   ],
+   "limitations": "La cuota debe ser realista; ante enfermedad o agotamiento real se usa la versión mínima, no se suspende el registro.",
+   "pillars": [
+    "todos",
+    "lectura",
+    "trading"
+   ],
+   "keywords": [
+    "cuota",
+    "mínimo",
+    "diario",
+    "compenso",
+    "doble",
+    "adelanté",
+    "constancia",
+    "estándar"
    ],
    "verified": true,
    "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
