@@ -6,9 +6,22 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const ITER = 210000;
 
+// Base64 por bloques: expandir un arreglo grande en String.fromCharCode(...) desborda la pila
+// (RangeError con copias de ~300 KB). Bloques de 32 KB (múltiplo de 3) mantienen la llamada acotada.
+const CHUNK = 0x8000 - (0x8000 % 3);
 export const b64 = {
-  from: buf => btoa(String.fromCharCode(...new Uint8Array(buf))),
-  to: str => Uint8Array.from(atob(str), c => c.charCodeAt(0)),
+  from(buf) {
+    const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf.buffer ? buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) : buf);
+    const parts = [];
+    for (let i = 0; i < bytes.length; i += CHUNK) parts.push(btoa(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK))));
+    return parts.join('');
+  },
+  to(str) {
+    const bin = atob(str);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  },
 };
 
 export function newSalt() { return b64.from(crypto.getRandomValues(new Uint8Array(16))); }

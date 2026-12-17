@@ -13,8 +13,24 @@ export function busyBlocks(settings, day) {
     .map(b => ({ label: b.label, from: toMin(b.from), to: toMin(b.to) })).sort((a, b) => a.from - b.from);
 }
 
+// Despertar progresivo: empieza en `start` el día `startDay` y baja `step` minutos cada `everyDays`
+// días hasta `target`. Antes de `startDay` rige `wakeTime`.
+export function wakeFor(settings, day) {
+  const p = settings.wakePlan;
+  if (!p || !p.startDay || day < p.startDay) return settings.wakeTime;
+  const days = Math.round((Date.parse(day + 'T12:00:00Z') - Date.parse(p.startDay + 'T12:00:00Z')) / 86400000);
+  const m = Math.max(toMin(p.target), toMin(p.start) - Math.floor(days / (p.everyDays || 7)) * (p.step || 15));
+  return toHM(m);
+}
+export function wakePlanFinalDay(settings) {
+  const p = settings.wakePlan;
+  if (!p || !p.startDay) return null;
+  const steps = Math.max(0, Math.ceil((toMin(p.start) - toMin(p.target)) / (p.step || 15)));
+  return addDays(p.startDay, steps * (p.everyDays || 7));
+}
+
 export function freeWindows(settings, day, fromMin = null) {
-  const wake = toMin(settings.wakeTime);
+  const wake = toMin(wakeFor(settings, day));
   let sleep = toMin(settings.sleepTime);
   if (sleep <= wake) sleep = 24 * 60 - 1; // dormir después de medianoche: se limita al final del día
   const before = settings.bufferMin ?? 30, after = 15;
@@ -132,8 +148,20 @@ export function weeklyAlertsICS(db, startDay, { reviewTime = null, now = new Dat
     `DTSTART;TZID=${TZ}:${local(day, from)}`, `DTEND;TZID=${TZ}:${local(day, to)}`, rule, `SUMMARY:${summary}`, 'DESCRIPTION:Disciplina 365',
     ...alarm(5, summary), ...alarm(0, summary), 'END:VEVENT');
   let count = 0;
-  for (let i = 1; i <= 7; i++) {
-    const day = addDays(startDay, i);
+  // Con despertar progresivo: cada día hasta la etapa final es un evento único con su hora;
+  // desde la etapa final, eventos semanales que se repiten siempre. Un solo archivo lo cubre todo.
+  const first = addDays(startDay, 1);
+  const finalDay = wakePlanFinalDay(db.settings);
+  const recurFrom = finalDay && finalDay > first ? finalDay : first;
+  for (let day = first; day < recurFrom; day = addDays(day, 1)) {
+    for (const b of planDay(blank, day).blocks) {
+      const goal = b.pillar === 'reading' ? `${db.settings.goals.reading} pág` : `${b.to - b.from} min`;
+      event(`d365-dia-${day}-${b.pillar}`, day, b.from, b.to, `${PILLAR_INFO[b.pillar].name} (${goal})${b.kind === 'minimo' ? ' - mínimo' : ''}`, `RRULE:FREQ=DAILY;COUNT=1`);
+      count++;
+    }
+  }
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(recurFrom, i);
     const wd = weekdayOfKey(day);
     for (const b of planDay(blank, day).blocks) {
       const goal = b.pillar === 'reading' ? `${db.settings.goals.reading} pág` : `${b.to - b.from} min`;

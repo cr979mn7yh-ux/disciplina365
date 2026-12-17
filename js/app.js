@@ -1,10 +1,10 @@
 // Disciplina 365: aplicación principal (enrutador, estado y acciones).
-import { load, save, wipe, requestPersistence, storageMode } from './db.js';
+import { load, save, wipe, requestPersistence, storageMode, status as storeStatus, onStatus, onRemoteChange, readStored } from './db.js';
 import { dayKey, addDays, humanDay } from './core/dates.js';
 import { PILLARS } from './core/model.js';
 import { addRecord, updateRecord, deleteRecord, setSetting } from './core/ops.js';
 import { scoreDay } from './core/scoring.js';
-import { mergeDB, validateDB } from './core/merge.js';
+import { mergeDB, sanitizeDB } from './core/merge.js';
 import { deriveKey, encryptText, decryptText, newSalt, makeVerifier, checkVerifier, encryptBackup, decryptBackup } from './core/crypto.js';
 import { summaryForAI } from './core/reports.js';
 import { distractionWarning, MENTOR_SYSTEM_PROMPT, AUTODOMINIO_PROMPT } from './core/mentor.js';
@@ -12,20 +12,33 @@ import { createMentor, normalizeKB, setCustomRules, INTENSITY, CRISIS_RESOURCES 
 import { addLibraryItem, setLibraryStatus } from './core/library.js';
 import { mentorFor } from './ui/mentorui.js';
 import { getTimer, startTimer, pauseTimer, resumeTimer, stopTimer, discardTimer, elapsedMs, fmtClock } from './timer.js';
-import { askMentor, getApiKey, setApiKey } from './ai.js';
+import { askMentor, getApiKey, setApiKey, unlockApiKey, lockApiKey } from './ai.js';
 import { toast, formData, download, readFile, ICONS, esc } from './ui/util.js';
 import * as V from './ui/views.js';
 import * as V2 from './ui/views2.js';
 import * as V3 from './ui/views3.js';
 import { evaluatePromises, evaluateInterventions, detectInterventions } from './core/engine.js';
-import { planToICS, weeklyAlertsICS } from './core/planner.js';
+import { planToICS, weeklyAlertsICS, toMin } from './core/planner.js';
+import { memSettings, currentConversation, startConversation, appendMessage, messagesOf, sessionHistory, memoryContext, consolidate, correctMemory, forgetMemory, forgetConversation, exportMemory, addMemory } from './core/memory.js';
+import { checkBudget, recordSpend } from './core/spend.js';
 import { createVault, openVault, sealVault, adStats, adSummary } from './core/autodominio.js';
 import { verseOfDay } from './core/bible.js';
 import { toCSV } from './ui/export.js';
 
 export const S = { db: null, route: '', parts: [], params: {}, journalKey: null, chat: [], pendingTimer: null, busy: false, reportDay: null, ad: null, adTouched: 0, urge: null, kb: [], kbMeta: null, persona: null };
 export const today = () => dayKey(new Date(), S.db.settings.tz);
-const persist = () => save(S.db);
+// Guardar de verdad: si otra pestaña escribió, se fusiona; si falla, se avisa y no se confirma nada.
+async function persist() {
+  const r = await save(S.db);
+  if (r.merged && r.db) { const rev = r.db.rev; S.db = mergeDB(r.db, S.db).db; S.db.rev = rev; }
+  return r;
+}
+function saveBanner() {
+  let el = document.getElementById('save-banner');
+  if (!el) { el = document.createElement('div'); el.id = 'save-banner'; el.className = 'banner danger'; el.setAttribute('role', 'alert'); document.body.prepend(el); }
+  el.hidden = storeStatus.ok;
+  el.innerHTML = storeStatus.ok ? '' : `<b>Tus últimos cambios NO se han guardado.</b> ${esc(storeStatus.lastError || '')} Libera espacio o exporta una copia ahora (Más → Ajustes → Copia de seguridad). <button data-act="retry-save">Reintentar</button>`;
+}
 
 // ---------- Navegación ----------
 const NAV = [
@@ -105,7 +118,21 @@ function strictLimitWarning(ent) {
 }
 
 // ---------- Utilidades de acciones ----------
-function commit(msg) { persist(); if (msg) toast(msg); render(); }
+function commit(msg) {
+  render();
+  return persist().then(r => {
+    if (r.merged) render();
+    if (r.ok) { if (msg) toast(msg); } else toast('No se pudo guardar: ' + (storeStatus.lastError || 'error de almacenamiento'));
+    return r;
+  });
+}
+// Borrados de verdad: se pide un segundo toque en el mismo botón (sin diálogos del navegador).
+function confirmTwice(el) {
+  if (el.dataset.armed === '1') return true;
+  el.dataset.armed = '1'; const old = el.textContent; el.textContent = '¿Seguro? Toca otra vez';
+  setTimeout(() => { el.dataset.armed = ''; el.textContent = old; }, 4000);
+  return false;
+}
 const num = v => (v === '' || v == null ? null : Number(v));
 
 function activityFromForm(pillar, f) {
@@ -134,6 +161,7 @@ function activityFromForm(pillar, f) {
 
 // ---------- Acciones (botones con data-act) ----------
 const ACT = {
+  'retry-save': () => commit('Guardado correctamente.'),
   'timer-start': el => { if (getTimer()) return toast('Ya hay un temporizador activo.'); startTimer(el.dataset.pillar, Number(el.dataset.target) || null); render(); },
   'timer-pause': () => { pauseTimer(); render(); },
   'timer-resume': () => { resumeTimer(); render(); },
@@ -177,8 +205,16 @@ const ACT = {
   'import-confirm': el => importFromShortcut(el.dataset.mode || 'sumar'),
   'report-day': el => { S.reportDay = el.dataset.day; render(); },
   'ask': el => askAI(el.dataset.q),
-  'chat-clear': () => { S.chat = []; render(); },
-  'api-key-clear': () => { setApiKey(''); commit('Clave eliminada de este dispositivo.'); },
+  'chat-clear': () => { const c = S.convId && S.db.conversations.find(x => x.id === S.convId); if (c) { c.closed = true; c.updatedAt = new Date().toISOString(); } S.chat = []; S.convId = null; commit('Conversación cerrada. La próxima empieza una sesión nueva; la anterior queda en tu memoria.'); },
+  'conv-open': el => { const c = S.db.conversations.find(x => x.id === el.dataset.id); if (!c) return; S.convId = c.id; c.closed = false; c.lastAt = new Date().toISOString(); S.chat = messagesOf(S.db, c.id).map(m => ({ role: m.role, content: m.content })); location.hash = '#/mentor'; commit(); },
+  'conv-forget': el => { if (!confirmTwice(el)) return; forgetConversation(S.db, el.dataset.id); if (S.convId === el.dataset.id) { S.convId = null; S.chat = []; } commit('Conversación olvidada: su contenido se borró de este dispositivo.'); },
+  'mem-forget': el => { if (!confirmTwice(el)) return; forgetMemory(S.db, el.dataset.id); commit('Recuerdo olvidado.'); },
+  'mem-pin': el => { const m = S.db.memories.find(x => x.id === el.dataset.id); if (m) { m.pinned = !m.pinned; m.updatedAt = new Date().toISOString(); commit(m.pinned ? 'El mentor lo tendrá siempre presente.' : 'Ya no está fijado.'); } },
+  'mem-export': () => download(`disciplina365-memoria-${today()}.json`, JSON.stringify(exportMemory(S.db), null, 2)),
+  'mem-consolidate': () => { const r = consolidate(S.db, today()); commit(`Consolidación: ${r.sessions} sesiones resumidas, ${r.chapters} capítulos nuevos, ${r.evaluated} compromisos evaluados.`); },
+  'wake-plan-off': () => { setSetting(S.db, 'wakePlan', null, { reason: 'Plan de despertar quitado' }); commit('Plan de despertar quitado. Vuelve a crear las alertas.'); },
+  'key-lock': () => { lockApiKey(); render(); toast('Clave bloqueada.'); },
+  'api-key-clear': async () => { await setApiKey(''); commit('Clave eliminada de este dispositivo. Revócala también en console.anthropic.com si crees que se filtró.'); },
   'checkin': el => { addRecord(S.db, 'checkins', { day: today(), mood: el.dataset.mood }); commit(el.dataset.mood === 'bueno' ? 'Buen día. Agradécelo también: tu relación con Dios no depende de tus circunstancias.' : 'Registrado.'); },
   'iv-accept': el => {
     const t = today();
@@ -319,12 +355,39 @@ const FORMS = {
     S.db.settings.updatedAt = new Date().toISOString();
     commit('Preferencias guardadas.');
   },
-  apikey: f => { if (!f.key?.startsWith('sk-ant-')) return toast('La clave debe empezar por sk-ant-'); setApiKey(f.key); commit('Clave guardada sólo en este dispositivo.'); },
+  apikey: async f => {
+    if (!f.key?.startsWith('sk-ant-')) return toast('La clave debe empezar por sk-ant-');
+    try { await setApiKey(f.key, f.mode || 'local', f.pass || ''); } catch (e) { return toast(e.message); }
+    commit({ local: 'Clave guardada en este dispositivo.', session: 'Clave guardada sólo hasta que cierres la app.', encrypted: 'Clave cifrada con tu frase.' }[f.mode || 'local']);
+  },
+  'key-unlock': async f => { try { await unlockApiKey(f.pass || ''); render(); toast('Clave desbloqueada para esta sesión.'); } catch (e) { toast(e.message); } },
+  'wake-plan': f => {
+    const okT = x => /^\d\d:\d\d$/.test(x || '');
+    if (![f.now, f.start, f.target].every(okT) || !/^\d{4}-\d{2}-\d{2}$/.test(f.startDay || '')) return toast('Revisa las horas y la fecha.');
+    if (toMin(f.target) > toMin(f.start)) return toast('La meta debe ser igual o más temprano que la hora de inicio.');
+    setSetting(S.db, 'wakeTime', f.now, { reason: 'Despertar progresivo' });
+    setSetting(S.db, 'wakePlan', { start: f.start, target: f.target, startDay: f.startDay, step: Math.max(5, Number(f.step) || 15), everyDays: Math.max(1, Number(f.everyDays) || 7) }, { reason: 'Despertar progresivo' });
+    history.replaceState(null, '', '#/plan');
+    const r = weeklyAlertsICS(S.db, today());
+    download('disciplina365-alertas.ics', r.ics, 'text/calendar');
+    commit(`Plan guardado. Abre el archivo descargado y pulsa «Añadir todo»: ${r.count} alertas, las viejas se reemplazan.`);
+  },
+  budget: f => {
+    const b = { monthlyUSD: Math.max(0, Number(f.monthlyUSD) || 0), dailyRequests: Math.max(0, Math.round(Number(f.dailyRequests) || 0)), maxOutputTokens: Math.min(16000, Math.max(1024, Math.round(Number(f.maxOutputTokens) || 4000))), minSecondsBetween: Math.max(0, Number(f.minSecondsBetween) || 0) };
+    setSetting(S.db, 'mentor.budget', b, { reason: 'Presupuesto del mentor de IA' }); commit('Presupuesto guardado.');
+  },
+  'mem-settings': f => {
+    const m = { ...memSettings(S.db), enabled: f.enabled === 'on', keepSensitive: f.keepSensitive === 'on', sendSensitive: f.sendSensitive === 'on', budgetChars: Math.min(12000, Math.max(800, Number(f.budgetChars) || 3500)) };
+    setSetting(S.db, 'mentor.memory', m, { reason: 'Ajustes de memoria del mentor' }); commit('Ajustes de memoria guardados.');
+  },
+  'mem-search': f => { S.memQuery = { q: f.q || '', from: f.from || null, to: f.to || null }; render(); },
+  'mem-edit': f => { if (!f.text?.trim()) return toast('Escribe el texto corregido.'); correctMemory(S.db, f.id, f.text.trim()); commit('Recuerdo corregido.'); },
+  'mem-add': f => { if (!f.text?.trim()) return; addMemory(S.db, { kind: f.kind === 'compromiso' ? 'compromiso' : 'hecho', day: today(), text: f.text.trim(), pillar: null, pinned: f.kind !== 'compromiso', dueDay: f.kind === 'compromiso' ? addDays(today(), 1) : null }); commit('Guardado en la memoria del mentor.'); },
   backup: async f => {
     if ((f.pass || '').length < 8) return toast('Usa una frase de al menos 8 caracteres.');
     const file = await encryptBackup(f.pass, S.db);
     download(`disciplina365-copia-cifrada-${today()}.json`, JSON.stringify(file));
-    S.db.settings.lastBackup = new Date().toISOString(); persist(); toast('Copia cifrada descargada.');
+    S.db.settings.lastBackup = new Date().toISOString(); commit('Copia cifrada descargada.');
   },
   import: async (f, form) => {
     const file = form.querySelector('input[type=file]').files[0];
@@ -332,9 +395,12 @@ const FORMS = {
     try {
       let obj = JSON.parse(await readFile(file));
       if (obj.format === 'disciplina365-backup') obj = await decryptBackup(f.pass || '', obj);
-      obj = validateDB(obj);
-      const { db, stats } = mergeDB(S.db, obj);
-      S.db = db; commit(`Fusión completada: ${stats.added} nuevos, ${stats.updated} actualizados.`);
+      const { db: clean, report } = sanitizeDB(obj);
+      const { db, stats } = mergeDB(S.db, clean);
+      db.quarantine = [...(S.db.quarantine || []), ...(clean.quarantine || [])].slice(-500);
+      S.db = db;
+      const extra = (report.quarantined ? ` ${report.quarantined} registros inválidos apartados (no se usan; puedes exportarlos).` : '') + (stats.deletedKept ? ` ${stats.deletedKept} borrados se mantienen borrados.` : '');
+      commit(`Fusión completada: ${stats.added} nuevos, ${stats.updated} actualizados.${extra}`);
     } catch (e) { toast('No se pudo importar: ' + (e.name === 'OperationError' ? 'frase incorrecta' : e.message)); }
   },
   wipe: async f => {
@@ -514,7 +580,7 @@ function importFromShortcut(mode = 'sumar') {
   const existing = S.db.activities.find(a => !a.deleted && a.day === day && a.pillar === 'exercise' && a.source === 'integracion' && a.detail?.importedFrom === 'salud');
   if (existing) updateRecord(S.db, 'activities', existing.id, { minutes }, 'Actualización desde Salud');
   else addRecord(S.db, 'activities', { day, pillar: 'exercise', minutes, source: 'integracion', detail: { type: p.type || 'cardio', recovery: false, importedFrom: 'salud', exercises: [], notes: 'Importado desde Apple Salud con Atajos' } });
-  persist(); location.hash = '#/'; toast(`${minutes} min de ejercicio importados desde Salud.`);
+  location.hash = '#/'; commit(`${minutes} min de ejercicio importados desde Salud.`);
 }
 
 // ---------- Modo concentración ----------
@@ -535,33 +601,49 @@ function exitFocus() { document.getElementById('overlay').innerHTML = ''; try { 
 // ---------- Mentor IA ----------
 async function askAI(q) {
   if (S.busy) return;
+  const t = today();
+  const model = S.db.settings.mentor.model;
+  const memOn = memSettings(S.db).enabled;
+  // Sesión persistente (si la memoria está activada) o temporal.
+  let conv = null;
+  if (memOn) {
+    conv = currentConversation(S.db) || startConversation(S.db, t);
+    if (S.convId !== conv.id) { S.convId = conv.id; S.chat = messagesOf(S.db, conv.id).map(m => ({ role: m.role, content: m.content })); }
+  }
+  let journal = null;
+  if (S.db.settings.mentor.includeJournal) journal = await V.journalText(S, 14);
+  const adAgg = S.db.settings.autodominio.inMentor && S.ad ? adSummary(adStats(S.ad.data, t, S.db.settings.tz)) : null;
+  const M = createMentor(S.db, t, { kb: S.kb || [], persona: S.persona, text: q });
+  const system = M.system({ basePrompt: MENTOR_SYSTEM_PROMPT + (adAgg ? AUTODOMINIO_PROMPT : ''), topic: M.topicOfPending(), question: q });
+  const history = memOn ? sessionHistory(S.db, conv.id, { excludeLastUser: false })
+    : S.chat.filter(m => !m.local && m.content).slice(-8).map(m => ({ role: m.role, content: m.content }));
+  const summary = summaryForAI(S.db, t, { autodominio: adAgg });
+  if (memOn) summary.memoriaConversacional = memoryContext(S.db, t, q, { convId: conv.id });
+  // Presupuesto antes de gastar: si no cabe, no se llama.
+  const promptChars = system.length + JSON.stringify(summary).length + history.reduce((n, m) => n + m.content.length, 0) + q.length + (journal?.length || 0);
+  const bud = checkBudget(S.db, t, { model, promptChars });
+  if (!bud.ok) { toast(bud.reason); return; }
   S.busy = true;
+  if (conv) appendMessage(S.db, conv, 'user', q, { day: t });
   S.chat.push({ role: 'user', content: q }, { role: 'assistant', content: '' });
   location.hash = '#/mentor'; render();
   let out = document.querySelector('.msg.ai:last-child');
-  let journal = null;
-  if (S.db.settings.mentor.includeJournal) journal = await V.journalText(S, 14);
+  if (M.ctx.intensity.crisis) S.chat.splice(S.chat.length - 1, 0, { role: 'assistant', content: CRISIS_RESOURCES, local: true }), render(), (out = document.querySelector('.msg.ai:last-child'));
   try {
-    const history = S.chat.slice(0, -2).filter(m => !m.local && m.content).slice(-8).map(m => ({ role: m.role, content: m.content }));
-    const adAgg = S.db.settings.autodominio.inMentor && S.ad ? adSummary(adStats(S.ad.data, today(), S.db.settings.tz)) : null;
-    // El Mentor Personality Engine construye el prompt completo en cada llamada (identidad, nivel,
-    // principios relevantes, perfil, memoria, reglas autorizadas): la personalidad no depende del modelo.
-    const M = createMentor(S.db, today(), { kb: S.kb || [], persona: S.persona, text: q });
-    if (M.ctx.intensity.crisis) S.chat.splice(S.chat.length - 1, 0, { role: 'assistant', content: CRISIS_RESOURCES, local: true }), render(), (out = document.querySelector('.msg.ai:last-child'));
-    const system = M.system({ basePrompt: MENTOR_SYSTEM_PROMPT + (adAgg ? AUTODOMINIO_PROMPT : ''), topic: M.topicOfPending(), question: q });
     const r = await askMentor({
-      model: S.db.settings.mentor.model, system, summary: summaryForAI(S.db, today(), { autodominio: adAgg }), journal, history, question: q,
-      onText: t => { S.chat[S.chat.length - 1].content += t; if (out) out.textContent = S.chat[S.chat.length - 1].content; },
+      model, system, summary, journal, history, question: q, maxTokens: bud.maxTokens,
+      onText: x => { S.chat[S.chat.length - 1].content += x; if (out) out.textContent = S.chat[S.chat.length - 1].content; },
     });
-    S.chat[S.chat.length - 1].content = r.text;
-    // Autoevaluación local de la respuesta (sin coste). Sólo se guarda el resultado, no el texto.
+    recordSpend(S.db, t, { model: r.model || model, usage: r.usage, purpose: 'chat' });
+    S.chat[S.chat.length - 1].content = r.text + (r.truncated ? '\n\n[Respuesta cortada por el límite de tokens de tu presupuesto]' : '');
+    if (conv && !r.refused) appendMessage(S.db, conv, 'assistant', r.text, { day: t });
     const qc = M.check(r.text, { kind: 'chat', failure: M.ctx.score.failed.length > 0 });
     S.chat[S.chat.length - 1].quality = qc;
-    addRecord(S.db, 'mentorQuality', { day: today(), model: r.model || S.db.settings.mentor.model, level: M.ctx.intensity.level, identity: M.ctx.identity.version, ok: qc.ok, issues: qc.issues.map(i => i.id) });
-    persist();
+    addRecord(S.db, 'mentorQuality', { day: t, model: r.model || model, level: M.ctx.intensity.level, identity: M.ctx.identity.version, ok: qc.ok, issues: qc.issues.map(i => i.id), score: qc.score ?? null });
   } catch (e) {
+    recordSpend(S.db, t, { model, usage: null, purpose: 'chat', ok: false, error: e.message });
     S.chat[S.chat.length - 1].content = '⚠ ' + e.message;
-  } finally { S.busy = false; render(); }
+  } finally { S.busy = false; persist(); render(); }
 }
 
 // ---------- Notificaciones y comprobaciones periódicas ----------
@@ -632,6 +714,15 @@ async function loadKB() {
 
 async function boot() {
   S.db = await load();
+  onStatus(saveBanner);
+  onRemoteChange(async rev => {
+    if (rev <= (S.db.rev || 0)) return;
+    const stored = await readStored();
+    if (!stored) return;
+    S.db = mergeDB(stored, S.db).db; S.db.rev = Math.max(stored.rev || 0, S.db.rev || 0);
+    const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+    if (!typing) render();
+  });
   await loadKB();
   if (!S.db.settings.createdAt) S.db.settings.createdAt = new Date().toISOString();
   try { S.urge = JSON.parse(localStorage.getItem('d365-urge')) || null; if (S.urge && Date.now() - S.urge.startedAt > 3600000) { S.urge = null; localStorage.removeItem('d365-urge'); } } catch { S.urge = null; }
@@ -666,6 +757,8 @@ async function boot() {
   window.addEventListener('hashchange', render);
   window.addEventListener('error', ev => console.error('Error no controlado', ev.error));
   render();
+  const lr = storeStatus.loadReport;
+  if (lr && (lr.quarantined || (lr.source !== 'indexeddb' && lr.source !== 'nueva'))) toast(`Datos recuperados desde ${lr.source}${lr.quarantined ? `; ${lr.quarantined} registros dañados apartados` : ''}.`);
   setInterval(tick, 1000);
   setInterval(scheduler, 30000); scheduler();
   // Cambio de día con la app abierta: se vuelve a dibujar a medianoche.
@@ -675,7 +768,7 @@ async function boot() {
     navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado', err));
   }
   requestPersistence();
-  window.__d365 = { S, storageMode: () => storageMode }; // diagnóstico y pruebas
+  window.__d365 = { S, storageMode: () => storageMode, storeStatus }; // diagnóstico y pruebas
 }
 
 boot();

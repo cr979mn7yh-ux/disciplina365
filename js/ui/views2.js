@@ -8,7 +8,7 @@ import { streaks, PROTOCOL } from '../core/streaks.js';
 import { dailyReport, periodStats } from '../core/reports.js';
 import { dailyVerdict, distractionWarning } from '../core/mentor.js';
 import { detectInterventions, abandonmentSignals, recoveryLevel, promiseStats, excusePatterns } from '../core/engine.js';
-import { planDay, nextAction, toHM, toMin, busyBlocks } from '../core/planner.js';
+import { planDay, nextAction, toHM, toMin, busyBlocks, wakeFor, wakePlanFinalDay } from '../core/planner.js';
 import { timeAudit, opportunityCost, futureScenarios, HORIZONS } from '../core/insights.js';
 import { adStats, adVerdict, monthlyHistory, TRIGGERS, EMOTIONS, ALTERNATIVES, STRATEGIES, VERSES as AD_VERSES } from '../core/autodominio.js';
 import { addDays, lastNDays, hhmm, weekdayOfKey, daysOfMonth, humanMonth } from '../core/dates.js';
@@ -141,6 +141,23 @@ export function more() {
 }
 
 // ---------- Planificador ----------
+function wakeCard(S) {
+  const st = S.db.settings, wp = st.wakePlan, q = S.params || {};
+  const v = (k, d) => esc(q[k] || d);
+  const t = today();
+  const finalDay = wakePlanFinalDay(st);
+  return `<form class="card stack" data-form="wake-plan"><h3>Despertar progresivo</h3>
+    <p class="small muted">${wp ? `Mañana (${esc(addDays(t, 1))}) te levantas a las <b>${esc(wakeFor(st, addDays(t, 1)))}</b>. Llegas a las ${esc(wp.target)} el ${esc(finalDay || '')}.` : 'Baja la hora de despertar poco a poco en vez de exigirte el cambio de golpe. Todo el plan (y las alertas del Calendario) se ajusta solo cada semana.'}</p>
+    <div class="row"><label class="stack small" style="flex:1">Hasta entonces me levanto a<input name="now" type="time" value="${v('hoy', st.wakeTime)}"></label>
+      <label class="stack small" style="flex:1">Empiezo con<input name="start" type="time" value="${v('inicio', wp?.start || st.wakeTime)}"></label></div>
+    <div class="row"><label class="stack small" style="flex:1">A partir del<input name="startDay" type="date" value="${v('desde', wp?.startDay || addDays(t, 1))}"></label>
+      <label class="stack small" style="flex:1">Meta<input name="target" type="time" value="${v('meta', wp?.target || st.wakeTime)}"></label></div>
+    <div class="row"><label class="stack small" style="flex:1">Bajar (min)<input name="step" type="number" min="5" max="60" value="${v('paso', wp?.step || 15)}"></label>
+      <label class="stack small" style="flex:1">Cada (días)<input name="everyDays" type="number" min="1" max="30" value="${v('cada', wp?.everyDays || 7)}"></label></div>
+    <div class="row"><button type="submit" class="primary">Guardar y crear alertas</button>${wp ? '<button class="ghost" data-act="wake-plan-off">Quitar plan</button>' : ''}</div>
+  </form>`;
+}
+
 export function plan(S) {
   const t = today();
   const st = S.db.settings;
@@ -148,7 +165,7 @@ export function plan(S) {
   const p = planDay(S.db, t, { nowMin: nm });
   const pFull = planDay(S.db, t);
   const days = Array.from({ length: 7 }, (_, i) => addDays(t, i));
-  const start = toMin(st.wakeTime), end = Math.max(toMin(st.sleepTime), start + 60);
+  const start = Math.min(...days.map(d => toMin(wakeFor(st, d)))), end = Math.max(toMin(st.sleepTime), start + 60);
   const scale = m => ((m - start) / (end - start) * 100).toFixed(2);
   const col = d => {
     const pl = planDay(S.db, d);
@@ -165,6 +182,7 @@ export function plan(S) {
       ${p.unplaced.length ? `<div class="banner" style="margin-top:10px"><b>No cabe hoy:</b> ${p.unplaced.map(x => PILLAR_INFO[x].name).join(', ')}. Plan alternativo: haz el mínimo (${p.unplaced.map(x => `${PILLAR_INFO[x].short} ${st.minimums[x]}${x === 'reading' ? ' pág' : ' min'}`).join(', ')}) en cualquier pausa o declara el día difícil.</div>` : ''}
       ${pFull.tight ? '<p class="small muted">Día ajustado: tu horario deja menos de 30 min de margen para tus compromisos.</p>' : ''}
       <p class="small muted">Horas en que sueles cumplir (aprendido de tus registros): ${PILLARS.map(x => `${PILLAR_INFO[x].short} ${pFull.preferred[x] != null ? pFull.preferred[x] + ':00' : '—'}`).join(' · ')}</p></div>
+    ${wakeCard(S)}
     <div class="card stack"><h3>Calendario</h3><p class="small muted">Descarga el plan de 7 días como archivo .ics e impórtalo en el Calendario del iPhone o en Outlook: cada bloque llega con su alarma, aunque la app esté cerrada.</p>
       <button data-act="ics-weekly">Crear alertas semanales (se repiten siempre)</button>
       <p class="small muted">Recomendado: un solo archivo con tus 4 compromisos y la revisión nocturna según tu horario, con aviso 5 min antes y a la hora. Se repiten cada semana aunque la app esté cerrada. Si cambias el horario, vuelve a crearlas: las anteriores se reemplazan.</p>

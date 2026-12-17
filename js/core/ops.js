@@ -8,6 +8,9 @@ const PRIVATE = new Set(['journal']); // su contenido nunca se copia al historia
 function snapshot(collection, rec) {
   if (!rec) return null;
   if (PRIVATE.has(collection)) return { id: rec.id, day: rec.day, type: rec.type, encrypted: !!rec.encrypted };
+  // Conversaciones y recuerdos: el historial guarda sólo metadatos, para que «olvidar» borre de verdad.
+  if (collection === 'messages') return { id: rec.id, convId: rec.convId, role: rec.role, day: rec.day, chars: (rec.content || '').length };
+  if (collection === 'memories') return { id: rec.id, kind: rec.kind, day: rec.day, status: rec.status, chars: (rec.text || '').length };
   const { ...copy } = rec;
   if (collection === 'mentorLibrary' && copy.text) copy.text = `[${copy.text.length} caracteres]`; // no duplicar transcripciones
   return copy;
@@ -57,6 +60,7 @@ export function setSetting(db, field, value, { reason = '', effectiveDay } = {})
   const tracked = field.startsWith('goals.') || field === 'entertainmentLimit' || field === 'warnings';
   const change = { id: uid(), at: new Date().toISOString(), field, from, to: value, reason, effectiveDay };
   if (tracked) db.goalHistory.push(change);
+  db.settings.updatedAt = change.at; // para que la fusión entre dispositivos sepa qué ajustes son más recientes
   log(db, { collection: 'settings', recordId: field, action: 'configurar', reason, before: { [field]: from }, after: { [field]: value } });
   return change;
 }

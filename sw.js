@@ -1,12 +1,12 @@
 // Service worker: la app completa funciona sin conexión.
-const VERSION = 'd365-v1.3.4';
+const VERSION = 'd365-v1.3.5';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
   'js/app.js', 'js/db.js', 'js/timer.js', 'js/ai.js',
   'js/core/dates.js', 'js/core/model.js', 'js/core/scoring.js', 'js/core/streaks.js', 'js/core/reports.js',
   'js/core/mentor.js', 'js/core/bible.js', 'js/core/crypto.js', 'js/core/merge.js', 'js/core/ops.js',
   'js/core/engine.js', 'js/core/planner.js', 'js/core/insights.js', 'js/core/autodominio.js',
-  'js/core/personality.js', 'js/core/retrieve.js', 'js/core/library.js', 'js/ui/mentorui.js', 'js/ui/views3.js', 'data/knowledge_base.json', 'data/persona.json',
+  'js/core/personality.js', 'js/core/retrieve.js', 'js/core/library.js', 'js/core/memory.js', 'js/core/spend.js', 'js/ui/mentorui.js', 'js/ui/views3.js', 'data/knowledge_base.json', 'data/persona.json',
   'js/ui/util.js', 'js/ui/charts.js', 'js/ui/views.js', 'js/ui/views2.js', 'js/ui/export.js',
   'vendor/anthropic.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];

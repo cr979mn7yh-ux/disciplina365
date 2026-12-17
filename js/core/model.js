@@ -61,6 +61,7 @@ export function defaultSettings() {
     entertainmentLimit: 60,
     warnings: [30, 45, 60],
     wakeTime: '06:00',
+    wakePlan: null,   // despertar progresivo { start, target, startDay, step, everyDays }
     sleepTime: '22:30',
     nightReviewTime: '21:30',
     churchDay: 0, // domingo
@@ -69,7 +70,9 @@ export function defaultSettings() {
     distractingApps: ['Instagram', 'TikTok', 'YouTube', 'X', 'Juegos'],
     educationalApps: [],
     bibleVersionNote: 'RVR1960',
-    mentor: { model: 'claude-opus-5-5', includeJournal: false, intensity: 3, customRules: [], customVersion: 0, customHistory: [], excluded: [] },
+    mentor: { model: 'claude-opus-5-5', includeJournal: false, intensity: 3, customRules: [], customVersion: 0, customHistory: [], excluded: [],
+      memory: { enabled: true, keepSensitive: false, sendSensitive: false, budgetChars: 3500 },
+      budget: { monthlyUSD: 5, dailyRequests: 30, maxOutputTokens: 4000, minSecondsBetween: 5 } },
     profile: null, // null = perfil por defecto del mentor (personality.js DEFAULT_PROFILE)
     // Mínimos de recuperación: sólo se aplican en un día declarado «difícil» y nunca cuentan como cumplimiento completo.
     minimums: { god: 5, trading: 15, exercise: 10, reading: 1 },
@@ -111,6 +114,11 @@ export function emptyDB() {
     strictLog: [],    // activaciones y desactivaciones del Modo Disciplina Estricta
     autodominio: null,// módulo privado cifrado con PIN (blob cifrado)
     mentorLibrary: [],// Biblioteca del Mentor: enlaces, transcripciones, documentos y notas (conocimiento público)
+    conversations: [],// sesiones de conversación con el mentor (memoria permanente)
+    messages: [],     // mensajes de esas sesiones (lo sensible sólo con consentimiento)
+    memories: [],     // compromisos, recomendaciones, hechos, resúmenes y capítulos autobiográficos
+    spend: [],        // registro de gasto de la API (tokens y coste estimado por llamada)
+    quarantine: [],   // registros inválidos apartados al cargar o importar (no se pierden en silencio)
     mentorQuality: [],// autoevaluación de respuestas del mentor de IA (sólo resultados, no el texto)
   };
 }

@@ -153,6 +153,72 @@
    "title": "Libros con Prisa Ep. 72 — resumen del libro por Carlos Figueroa (fuente secundaria)",
    "url": "https://www.youtube.com/watch?v=geUogtxG1C4",
    "date": "2024-02-20"
+  },
+  {
+   "key": "EP56",
+   "title": "MINDSET EP. 56 — Comienza Conquistando Tus Mañanas",
+   "url": "https://www.youtube.com/watch?v=HE_lh3cE6JQ",
+   "date": "2022-06-02"
+  },
+  {
+   "key": "EP62",
+   "title": "MINDSET EP. 62 — Cambia Tus «Debo» Por «Tengo»",
+   "url": "https://www.youtube.com/watch?v=GGfmE6q0zpA",
+   "date": "2022-07-12"
+  },
+  {
+   "key": "EP64",
+   "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+   "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+   "date": "2022-08-02"
+  },
+  {
+   "key": "EP98",
+   "title": "MINDSET EP. 98 — Domina Con El Modo Monje",
+   "url": "https://www.youtube.com/watch?v=Ozn9OKq5u44",
+   "date": "2023-04-19"
+  },
+  {
+   "key": "EP113",
+   "title": "MINDSET EP. 113 — Estoy Tocando Fondo",
+   "url": "https://www.youtube.com/watch?v=mUqXPh2z7RI",
+   "date": "2023-07-31"
+  },
+  {
+   "key": "EP147",
+   "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+   "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+   "date": "2024-04-01"
+  },
+  {
+   "key": "EP175",
+   "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+   "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+   "date": "2024-09-04"
+  },
+  {
+   "key": "INTEGRO",
+   "title": "MINDSET — ¿Estás siendo íntegro con tu proceso?",
+   "url": "https://www.youtube.com/watch?v=nyo3Zf8VrOc",
+   "date": "2022-04-26"
+  },
+  {
+   "key": "RPAL",
+   "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+   "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+   "date": "2022-06-28"
+  },
+  {
+   "key": "CC44",
+   "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+   "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+   "date": "2023-12-06"
+  },
+  {
+   "key": "SEL",
+   "title": "Siempre es Lunes — Charlando Cosas: De la motivación al problema con José Galíndez",
+   "url": "https://www.youtube.com/watch?v=rNgIHy4yhgc",
+   "date": "2026-06-10"
   }
  ],
  "principles": [
@@ -259,11 +325,27 @@
      "date": "2022-08-19",
      "timestamp": "4:08",
      "speaker": "Javier De Jesús"
+    },
+    {
+     "source_key": "EP113",
+     "title": "MINDSET EP. 113 — Estoy Tocando Fondo",
+     "url": "https://www.youtube.com/watch?v=mUqXPh2z7RI",
+     "date": "2023-07-31",
+     "timestamp": "0:07",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "4:00",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Recurrente en toda la serie.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 6,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -504,12 +586,20 @@
      "date": "2021-10-13",
      "timestamp": "12:24",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "12:16",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP5.",
    "confidence": "alta",
-   "recurrence": 1,
-   "type": "aislado",
+   "recurrence": 2,
+   "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
     "Sesión de trading 'larga' sin notas ni conclusiones",
@@ -521,7 +611,8 @@
    ],
    "corrective_actions": [
     "Ponerte un plazo corto y un entregable (3 notas del estudio, 1 setup revisado)",
-    "Teléfono fuera durante el bloque"
+    "Teléfono fuera durante el bloque",
+    "Reto del cronómetro: bloque de trabajo con cronómetro que se pausa cada vez que te desvías, para medir el tiempo productivo real"
    ],
    "limitations": "No desprecia el volumen cuando el objetivo es construir hábito inicial.",
    "pillars": [
@@ -578,11 +669,19 @@
      "date": "2024-07-15",
      "timestamp": "4:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "12:08",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP5, EP28, EP165.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -693,11 +792,35 @@
      "date": "2024-05-29",
      "timestamp": "0:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "4:00",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP98",
+     "title": "MINDSET EP. 98 — Domina Con El Modo Monje",
+     "url": "https://www.youtube.com/watch?v=Ozn9OKq5u44",
+     "date": "2023-04-19",
+     "timestamp": "9:14",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "SEL",
+     "title": "Siempre es Lunes — Charlando Cosas: De la motivación al problema con José Galíndez",
+     "url": "https://www.youtube.com/watch?v=rNgIHy4yhgc",
+     "date": "2026-06-10",
+     "timestamp": "16:11",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP5, EP157 ('día uno o un día').",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 5,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -710,7 +833,8 @@
    ],
    "corrective_actions": [
     "Antes de dormir: escribir los 4 pilares con hora",
-    "Hacer el pilar más difícil en la primera franja disponible"
+    "Hacer el pilar más difícil en la primera franja disponible",
+    "Agendar un bloque fijo para lo que te distrae (series, redes) en vez de prohibirlo del todo"
    ],
    "limitations": "Su diagnóstico de TDAH es autodeclarado; no extrapolar a diagnósticos de Edwin.",
    "pillars": [
@@ -783,11 +907,27 @@
      "date": "2024-03-22",
      "timestamp": "20:12",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP64",
+     "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+     "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+     "date": "2022-08-02",
+     "timestamp": "3:03",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "RPAL",
+     "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+     "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+     "date": "2022-06-28",
+     "timestamp": "46:33",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Recurrente.",
    "confidence": "alta",
-   "recurrence": 6,
+   "recurrence": 8,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -848,11 +988,27 @@
      "date": "2024-05-29",
      "timestamp": "8:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP62",
+     "title": "MINDSET EP. 62 — Cambia Tus «Debo» Por «Tengo»",
+     "url": "https://www.youtube.com/watch?v=GGfmE6q0zpA",
+     "date": "2022-07-12",
+     "timestamp": "6:02",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP64",
+     "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+     "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+     "date": "2022-08-02",
+     "timestamp": "24:24",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP58, EP157.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -962,11 +1118,19 @@
      "date": "2025-01-25",
      "timestamp": "15:34",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "CC44",
+     "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+     "date": "2023-12-06",
+     "timestamp": "16:05",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP42; POV.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 3,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1179,11 +1343,19 @@
      "date": "2022-10-11",
      "timestamp": "4:06",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "CC44",
+     "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+     "date": "2023-12-06",
+     "timestamp": "16:05",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP157, Filosofando, EP72.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1356,11 +1528,19 @@
      "date": "2023-11-01",
      "timestamp": "8:10",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "0:00",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP126, Filosofando.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 3,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1403,12 +1583,28 @@
      "date": "2022-10-11",
      "timestamp": "4:06",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "0:00",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "CC44",
+     "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+     "date": "2023-12-06",
+     "timestamp": "12:00",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP72.",
    "confidence": "alta",
-   "recurrence": 1,
-   "type": "aislado",
+   "recurrence": 3,
+   "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
     "Edwin espera que la app o el mentor 'lo arregle'"
@@ -1463,11 +1659,35 @@
      "date": "2024-05-29",
      "timestamp": "4:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "20:15",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP113",
+     "title": "MINDSET EP. 113 — Estoy Tocando Fondo",
+     "url": "https://www.youtube.com/watch?v=mUqXPh2z7RI",
+     "date": "2023-07-31",
+     "timestamp": "6:16",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "SEL",
+     "title": "Siempre es Lunes — Charlando Cosas: De la motivación al problema con José Galíndez",
+     "url": "https://www.youtube.com/watch?v=rNgIHy4yhgc",
+     "date": "2026-06-10",
+     "timestamp": "16:11",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP72, EP126, EP157.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 6,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -1478,9 +1698,10 @@
     "¿Cumpliste hoy lo más pequeño que prometiste?"
    ],
    "corrective_actions": [
-    "Plan de recuperación: versión mínima de los 4 pilares durante 3 días seguidos"
+    "Plan de recuperación: versión mínima de los 4 pilares durante 3 días seguidos",
+    "Progresión pequeña: superar por poco la marca anterior (5 min → 6 → 8 …)"
    ],
-   "limitations": "",
+   "limitations": " José aclara que sus rituales (hacer la cama) son ejemplos de su experiencia, no requisitos.",
    "pillars": [
     "todos"
    ],
@@ -1525,11 +1746,27 @@
      "date": "2024-05-29",
      "timestamp": "4:00",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "INTEGRO",
+     "title": "MINDSET — ¿Estás siendo íntegro con tu proceso?",
+     "url": "https://www.youtube.com/watch?v=nyo3Zf8VrOc",
+     "date": "2022-04-26",
+     "timestamp": "3:07",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "4:00",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP22, EP86, EP157.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 5,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2034,11 +2271,35 @@
      "date": "2024-03-22",
      "timestamp": "48:33",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "12:16",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP64",
+     "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+     "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+     "date": "2022-08-02",
+     "timestamp": "12:18",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP56",
+     "title": "MINDSET EP. 56 — Comienza Conquistando Tus Mañanas",
+     "url": "https://www.youtube.com/watch?v=HE_lh3cE6JQ",
+     "date": "2022-06-02",
+     "timestamp": "6:11",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP20, EP22, Café en Mano.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 7,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2051,7 +2312,8 @@
     "¿Sigues estudiando igual que cuando te iba mal?"
    ],
    "corrective_actions": [
-    "Mantener la rutina completa; revisión semanal de humildad"
+    "Mantener la rutina completa; revisión semanal de humildad",
+    "Tres aplausos y sigue: celebrar el logro el mismo día y volver al estándar al siguiente"
    ],
    "limitations": "",
    "pillars": [
@@ -2286,12 +2548,20 @@
      "date": "2021-05-26",
      "timestamp": "56:43",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "RPAL",
+     "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+     "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+     "date": "2022-06-28",
+     "timestamp": "12:36",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Café en Mano.",
    "confidence": "media",
-   "recurrence": 1,
-   "type": "aislado",
+   "recurrence": 2,
+   "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
     "Prisa por operar con dinero real sin dominar la estrategia"
@@ -2354,11 +2624,19 @@
      "date": "2024-03-22",
      "timestamp": "52:34",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "RPAL",
+     "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+     "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+     "date": "2022-06-28",
+     "timestamp": "10:31",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Café en Mano, EP5, EP157.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 5,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2543,11 +2821,19 @@
      "date": "2022-08-19",
      "timestamp": "20:19",
      "speaker": "Javier De Jesús"
+    },
+    {
+     "source_key": "EP113",
+     "title": "MINDSET EP. 113 — Estoy Tocando Fondo",
+     "url": "https://www.youtube.com/watch?v=mUqXPh2z7RI",
+     "date": "2023-07-31",
+     "timestamp": "9:19",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP167, Filosofando.",
    "confidence": "alta",
-   "recurrence": 2,
+   "recurrence": 3,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2612,11 +2898,27 @@
      "date": "2024-02-19",
      "timestamp": "32:37",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "9:11",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP64",
+     "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+     "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+     "date": "2022-08-02",
+     "timestamp": "6:09",
+     "speaker": "Carlos Figueroa (invitado)"
     }
    ],
    "context": "Filosofando, EP86, EP44.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 6,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2755,12 +3057,28 @@
      "date": "2021-11-01",
      "timestamp": "9:10",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "RPAL",
+     "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+     "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+     "date": "2022-06-28",
+     "timestamp": "52:51",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "3:05",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "EP10.",
    "confidence": "alta",
-   "recurrence": 1,
-   "type": "aislado",
+   "recurrence": 3,
+   "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
     "Mal día",
@@ -2772,7 +3090,7 @@
    "corrective_actions": [
     "Tres gratitudes por escrito (puede integrarse a los 15 min con Dios)"
    ],
-   "limitations": "Algunas opiniones de José en ese episodio (pobreza/desigualdad) son ideológicas y no se incorporan.",
+   "limitations": "Algunas opiniones de José en ese episodio (pobreza/desigualdad) son ideológicas y no se incorporan. La gratitud no debe volverse anestesia ni complacencia.",
    "pillars": [
     "dios",
     "todos"
@@ -2809,12 +3127,20 @@
      "date": "2021-09-27",
      "timestamp": "25:46",
      "speaker": "co-anfitrión"
+    },
+    {
+     "source_key": "EP64",
+     "title": "MINDSET EP. 64 — Tu Hábito Es Tu Escudo (con Carlos Figueroa)",
+     "url": "https://www.youtube.com/watch?v=YF7RF5xgtDw",
+     "date": "2022-08-02",
+     "timestamp": "15:19",
+     "speaker": "Carlos Figueroa (invitado)"
     }
    ],
    "context": "EP1.",
    "confidence": "media",
-   "recurrence": 1,
-   "type": "aislado",
+   "recurrence": 2,
+   "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
     "Edwin minimiza su progreso real"
@@ -2877,11 +3203,27 @@
      "date": "2022-03-22",
      "timestamp": "0:04",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "SEL",
+     "title": "Siempre es Lunes — Charlando Cosas: De la motivación al problema con José Galíndez",
+     "url": "https://www.youtube.com/watch?v=rNgIHy4yhgc",
+     "date": "2026-06-10",
+     "timestamp": "36:32",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "RPAL",
+     "title": "La Maestría con Raúl Palacios — José Galíndez (lectura parcial)",
+     "url": "https://www.youtube.com/watch?v=HgQ_suxBqiQ",
+     "date": "2022-06-28",
+     "timestamp": "14:43",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Recurrente.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 6,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -2891,7 +3233,7 @@
    "corrective_actions": [
     "Separar hechos (registros) de opiniones"
    ],
-   "limitations": "La franqueza nunca justifica insultar o humillar.",
+   "limitations": "La franqueza nunca justifica insultar o humillar. Tampoco positivismo tóxico: no inventar lecciones donde no las hay (p. ej., ante un daño real).",
    "pillars": [
     "todos"
    ],
@@ -3043,11 +3385,19 @@
      "date": "2024-02-20",
      "timestamp": "2:04",
      "speaker": "Carlos Figueroa (resumen secundario)"
+    },
+    {
+     "source_key": "EP175",
+     "title": "MINDSET EP. 175 — 5 Formas En Las Cuales Te Saboteas",
+     "url": "https://www.youtube.com/watch?v=ssBzKHph7Wc",
+     "date": "2024-09-04",
+     "timestamp": "6:10",
+     "speaker": "José Galíndez"
     }
    ],
    "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
    "confidence": "alta",
-   "recurrence": 4,
+   "recurrence": 5,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -3198,11 +3548,27 @@
      "date": "2024-03-22",
      "timestamp": "36:23",
      "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "CC44",
+     "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+     "date": "2023-12-06",
+     "timestamp": "20:06",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "CC44",
+     "title": "CHAMP'S CORNER EP. 44 — La clave para alcanzar tu mayor potencial a los 20 años (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=fQo5kSO0GKs",
+     "date": "2023-12-06",
+     "timestamp": "24:01",
+     "speaker": "Andrés Santiago (coanfitrión)"
     }
    ],
    "context": "Idea central del libro según el propio autor en video; el texto del libro no se ha leído.",
    "confidence": "alta",
-   "recurrence": 3,
+   "recurrence": 4,
    "type": "recurrente",
    "attributed_to": "José Galíndez",
    "applicable_situations": [
@@ -3218,7 +3584,7 @@
     "Nombrar una cosa concreta a soltar y una barrera para hoy (borrar la app, bloquear horario, no ir a ese lugar)",
     "Revisar en 7 días con datos si la barrera funcionó"
    ],
-   "limitations": "No es consejo para cortar relaciones familiares; José habla de su caso personal. El mentor no recomienda alejarse de personas concretas: ayuda a Edwin a evaluar con hechos.",
+   "limitations": "No es consejo para cortar relaciones familiares; José habla de su caso personal. El mentor no recomienda alejarse de personas concretas: ayuda a Edwin a evaluar con hechos. Si el hábito es complejo o ya es una adicción, la recomendación es buscar ayuda profesional (Andrés Santiago, CHAMP'S CORNER EP. 44).",
    "pillars": [
     "autodominio",
     "todos"
@@ -3353,6 +3719,360 @@
     "adelanté",
     "constancia",
     "estándar"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-053",
+   "category": "rutina",
+   "title": "Gana la mañana: la primera victoria del día se pelea en casa",
+   "description": "Levantarte a la hora que acordaste contigo y cumplir lo primero que te tocaba cambia la actitud con la que sales; el día es una suma de pequeñas victorias.",
+   "interpretation": "El primer indicador del día de Edwin es si se levantó a su hora y cumplió lo que le toca antes de salir al trabajo, no cómo se siente.",
+   "foundation": "José cuenta que lo más difícil del ejército fue levantarse temprano peleando con el botón de posponer. En otra entrevista describe una lista de 5 tareas que completa antes del mediodía para sentir que ganó el día, y dice que si no entrena antes de las 8 a. m. ya no lo hace.",
+   "sources": [
+    {
+     "source_key": "EP56",
+     "title": "MINDSET EP. 56 — Comienza Conquistando Tus Mañanas",
+     "url": "https://www.youtube.com/watch?v=HE_lh3cE6JQ",
+     "date": "2022-06-02",
+     "timestamp": "0:05",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP56",
+     "title": "MINDSET EP. 56 — Comienza Conquistando Tus Mañanas",
+     "url": "https://www.youtube.com/watch?v=HE_lh3cE6JQ",
+     "date": "2022-06-02",
+     "timestamp": "3:10",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "SEL",
+     "title": "Siempre es Lunes — Charlando Cosas: De la motivación al problema con José Galíndez",
+     "url": "https://www.youtube.com/watch?v=rNgIHy4yhgc",
+     "date": "2026-06-10",
+     "timestamp": "16:11",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "20:15",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "MINDSET y entrevista externa.",
+   "confidence": "alta",
+   "recurrence": 3,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Edwin pospone la alarma varias veces",
+    "Sale al trabajo sin haber hecho sus 15 min con Dios ni el ejercicio",
+    "Días que empiezan en el teléfono"
+   ],
+   "confrontation_questions": [
+    "¿A qué hora dijiste que te levantabas y a qué hora te levantaste?",
+    "¿Qué victoria ya tenías antes de salir hoy por la puerta?"
+   ],
+   "corrective_actions": [
+    "Definir 3–5 tareas cortas para antes de las 8:00 y marcarlas al cumplirlas",
+    "Dejar listos de noche la ropa y el lugar de oración/ejercicio"
+   ],
+   "limitations": "José aclara que sus rituales concretos (hacer la cama, etc.) no son obligatorios: lo que importa es cumplir lo que acordaste. Los lunes a miércoles Edwin sale de la universidad a las 22:00: el mentor no exige madrugar a costa del sueño, exige cumplir la hora pactada.",
+   "pillars": [
+    "dios",
+    "ejercicio",
+    "todos"
+   ],
+   "keywords": [
+    "mañana",
+    "madrugar",
+    "levantarme",
+    "levanté",
+    "alarma",
+    "despertador",
+    "posponer",
+    "snooze",
+    "temprano",
+    "dormí"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-054",
+   "category": "autodominio",
+   "title": "Modo monje: un periodo con fecha y pocos innegociables",
+   "description": "Elige un periodo definido (uno a tres meses) para quitar lo que estorba a tus metas y fija pocos innegociables diarios. No te rindes a la mitad: cuando le fallas a tu mente, tu mente lo acepta como norma.",
+   "interpretation": "Para Edwin es la versión con fecha del modo Disciplina Estricta: duración decidida de antemano, 4–6 innegociables medibles, y la duración no se renegocia en medio de una mala semana.",
+   "foundation": "Episodio dedicado: meditación mínima de 10 minutos, ejercicio de 20–30, nada de alcohol ni drogas, redes con horario, dieta elegida y agua. José dice que se distrae con facilidad y que casi todas sus distracciones vienen del teléfono.",
+   "sources": [
+    {
+     "source_key": "EP98",
+     "title": "MINDSET EP. 98 — Domina Con El Modo Monje",
+     "url": "https://www.youtube.com/watch?v=Ozn9OKq5u44",
+     "date": "2023-04-19",
+     "timestamp": "0:03",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP98",
+     "title": "MINDSET EP. 98 — Domina Con El Modo Monje",
+     "url": "https://www.youtube.com/watch?v=Ozn9OKq5u44",
+     "date": "2023-04-19",
+     "timestamp": "6:11",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP98",
+     "title": "MINDSET EP. 98 — Domina Con El Modo Monje",
+     "url": "https://www.youtube.com/watch?v=Ozn9OKq5u44",
+     "date": "2023-04-19",
+     "timestamp": "9:14",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "MINDSET EP. 98.",
+   "confidence": "alta",
+   "recurrence": 1,
+   "type": "aislado",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Edwin quiere 'empezar de cero' tras una recaída",
+    "Teléfono y redes fuera de control",
+    "Quiere activar Disciplina Estricta sin fecha de fin"
+   ],
+   "confrontation_questions": [
+    "¿Cuántos días dura tu periodo y cuáles son tus innegociables, por escrito?",
+    "Si lo dejas a la mitad, ¿qué le estás enseñando a tu mente?"
+   ],
+   "corrective_actions": [
+    "Fijar la fecha de inicio y de fin y un máximo de 6 innegociables medibles en la app",
+    "Redes con horario: solo en un bloque fijo del día"
+   ],
+   "limitations": "Las cifras personales de José (galón de agua, dieta) no son consejo médico. Su opinión comparando sustancias no se incorpora. Si hay enfermedad o crisis, manda el modo cuidado y el periodo se ajusta sin culpa.",
+   "pillars": [
+    "autodominio",
+    "todos"
+   ],
+   "keywords": [
+    "modo monje",
+    "desintoxicación",
+    "detox",
+    "reto",
+    "30 días",
+    "innegociable",
+    "innegociables",
+    "periodo",
+    "redes",
+    "estricto"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-055",
+   "category": "disciplina",
+   "title": "La disciplina es estilo de vida, no la preparación para un evento",
+   "description": "Quien se disciplina solo para un evento (una carrera, una entrevista, un examen) se cae al terminarlo; la disciplina tiene que seguir cuando el evento pasa.",
+   "interpretation": "El momento de riesgo para Edwin es justo después de un logro: aprobar un parcial, pasar una evaluación de fondeo o cerrar una buena semana. El mentor vigila la caída posterior.",
+   "foundation": "José pone el ejemplo de quien entrena tres meses para un 10K y al terminar lo deja. También el de quien se prepara al máximo para una entrevista y, ya contratado, cae en la complacencia y culpa a otros de no subir.",
+   "sources": [
+    {
+     "source_key": "EP147",
+     "title": "MINDSET EP. 147 — La Importancia De La Disciplina (con Andrés Santiago)",
+     "url": "https://www.youtube.com/watch?v=ptfi9pFw00w",
+     "date": "2024-04-01",
+     "timestamp": "4:00",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP56",
+     "title": "MINDSET EP. 56 — Comienza Conquistando Tus Mañanas",
+     "url": "https://www.youtube.com/watch?v=HE_lh3cE6JQ",
+     "date": "2022-06-02",
+     "timestamp": "6:11",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "MINDSET EP. 147 y EP. 56.",
+   "confidence": "alta",
+   "recurrence": 2,
+   "type": "recurrente",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Después de exámenes o de terminar el semestre",
+    "Tras pasar una evaluación de trading",
+    "Después de una racha larga"
+   ],
+   "confrontation_questions": [
+    "¿Tu disciplina era para el examen o para tu vida?",
+    "Ya pasó el evento: ¿qué de tu rutina sigue en pie hoy?"
+   ],
+   "corrective_actions": [
+    "Al cerrar un evento, fijar en la app el siguiente objetivo de mantenimiento esa misma semana",
+    "Mantener la versión mínima de los cuatro pilares el día después del logro"
+   ],
+   "limitations": "Descansar después de un esfuerzo grande es válido (GAL-047) si tiene fecha de regreso.",
+   "pillars": [
+    "todos"
+   ],
+   "keywords": [
+    "evento",
+    "examen",
+    "exámenes",
+    "aprobé",
+    "terminé",
+    "semestre",
+    "después",
+    "logré",
+    "10k",
+    "aflojé"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-056",
+   "category": "integridad",
+   "title": "Integridad con tu proceso: lo que haces cuando nadie te ve",
+   "description": "Integridad es hacer lo correcto cuando nadie te está viendo. Si aparentas cumplir y a solas haces lo contrario, el engañado eres tú.",
+   "interpretation": "El registro de Edwin vale si refleja la verdad. El mentor no pide detalles íntimos: pregunta si el proceso fue íntegro.",
+   "foundation": "José lo aprendió como valor del ejército y pone el ejemplo de quien aparenta seguir la dieta y a escondidas come cuando todos duermen. Propone hacerse 2–3 preguntas distintas cada día.",
+   "sources": [
+    {
+     "source_key": "INTEGRO",
+     "title": "MINDSET — ¿Estás siendo íntegro con tu proceso?",
+     "url": "https://www.youtube.com/watch?v=nyo3Zf8VrOc",
+     "date": "2022-04-26",
+     "timestamp": "0:03",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "INTEGRO",
+     "title": "MINDSET — ¿Estás siendo íntegro con tu proceso?",
+     "url": "https://www.youtube.com/watch?v=nyo3Zf8VrOc",
+     "date": "2022-04-26",
+     "timestamp": "3:07",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "INTEGRO",
+     "title": "MINDSET — ¿Estás siendo íntegro con tu proceso?",
+     "url": "https://www.youtube.com/watch?v=nyo3Zf8VrOc",
+     "date": "2022-04-26",
+     "timestamp": "6:12",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "MINDSET (sin número, 2022).",
+   "confidence": "alta",
+   "recurrence": 1,
+   "type": "aislado",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "Registros que no cuadran con la realidad",
+    "Recaídas a solas (AUTODOMINIO) ocultas al propio registro",
+    "Marcar un pilar como hecho sin haberlo hecho completo"
+   ],
+   "confrontation_questions": [
+    "Si alguien viera lo que haces a solas, ¿coincidiría con tu registro?",
+    "¿En qué persona te estás convirtiendo: tus hábitos mejoran o empeoran?"
+   ],
+   "corrective_actions": [
+    "Corregir hoy cualquier registro inflado y registrar la verdad, aunque baje la puntuación",
+    "Escribir 2 preguntas de introspección y responderlas en una línea"
+   ],
+   "limitations": "Nunca se usa para culpabilizar con la fe ni para exigir confesiones íntimas; el registro íntimo solo lo ve Edwin.",
+   "pillars": [
+    "autodominio",
+    "todos"
+   ],
+   "keywords": [
+    "integridad",
+    "íntegro",
+    "nadie me ve",
+    "a solas",
+    "escondido",
+    "escondidas",
+    "aparentar",
+    "mentí",
+    "registro",
+    "trampa",
+    "honesto"
+   ],
+   "verified": true,
+   "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
+  },
+  {
+   "id": "GAL-057",
+   "category": "compromiso",
+   "title": "Lo importante es un «tengo», no un «puedo»",
+   "description": "«Puedo» habla de capacidad; «tengo» habla de responsabilidad. Un «puedo» se pospone como opción; un «tengo» no se negocia.",
+   "interpretation": "Los cuatro pilares de Edwin se registran como «tengo». Cuando dice «puedo hacerlo mañana» o «debería orar más», el mentor le pide convertirlo en un «tengo» con hora.",
+   "foundation": "José da ejemplos de la casa (lo que «puedes arreglar» queda pendiente), la salud (un «puedo cambiar mi alimentación» sin plan) y las prioridades de gasto. Añade que los demás pueden ser factores, nunca la causa.",
+   "sources": [
+    {
+     "source_key": "EP62",
+     "title": "MINDSET EP. 62 — Cambia Tus «Debo» Por «Tengo»",
+     "url": "https://www.youtube.com/watch?v=GGfmE6q0zpA",
+     "date": "2022-07-12",
+     "timestamp": "0:02",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP62",
+     "title": "MINDSET EP. 62 — Cambia Tus «Debo» Por «Tengo»",
+     "url": "https://www.youtube.com/watch?v=GGfmE6q0zpA",
+     "date": "2022-07-12",
+     "timestamp": "6:02",
+     "speaker": "José Galíndez"
+    },
+    {
+     "source_key": "EP62",
+     "title": "MINDSET EP. 62 — Cambia Tus «Debo» Por «Tengo»",
+     "url": "https://www.youtube.com/watch?v=GGfmE6q0zpA",
+     "date": "2022-07-12",
+     "timestamp": "9:03",
+     "speaker": "José Galíndez"
+    }
+   ],
+   "context": "MINDSET EP. 62.",
+   "confidence": "alta",
+   "recurrence": 1,
+   "type": "aislado",
+   "attributed_to": "José Galíndez",
+   "applicable_situations": [
+    "'Puedo hacerlo mañana'",
+    "'Debería leer más'",
+    "Compromisos expresados como deseos"
+   ],
+   "confrontation_questions": [
+    "¿Esto es un «puedo» o un «tengo»? Si es un «tengo», ¿a qué hora?",
+    "¿Qué cambiaría si lo trataras como innegociable?"
+   ],
+   "corrective_actions": [
+    "Reescribir el compromiso en la app como «tengo que … a las …»",
+    "Quitar de la lista lo que de verdad es opcional para que los «tengo» queden claros"
+   ],
+   "limitations": "El ejemplo financiero de José se toma solo como idea de prioridad, no como asesoría financiera.",
+   "pillars": [
+    "todos"
+   ],
+   "keywords": [
+    "puedo",
+    "debería",
+    "debo",
+    "tengo",
+    "tengo que",
+    "opción",
+    "opcional",
+    "innegociable",
+    "mañana lo hago"
    ],
    "verified": true,
    "verification": "Síntesis propia tras leer subtítulos automáticos (ASR) de YouTube; no es cita textual."
