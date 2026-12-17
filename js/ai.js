@@ -10,6 +10,7 @@ import { MENTOR_SYSTEM_PROMPT, AUTODOMINIO_PROMPT } from './core/mentor.js';
 // - 'session': sólo mientras la app está abierta; al cerrarla hay que pegarla otra vez.
 // - 'encrypted': cifrada con una frase (AES-GCM); se desbloquea por sesión y nunca se guarda en claro.
 import { deriveKey, encryptText, decryptText, newSalt } from './core/crypto.js';
+import { serverConfig, proxyActive } from './server.js';
 const KEY_LS = 'd365-anthropic-key';
 const KEY_ENC = 'd365-anthropic-key-enc';
 const KEY_SS = 'd365-anthropic-key-session';
@@ -20,9 +21,9 @@ export function keyMode() {
   if (sessionStorage.getItem(KEY_SS)) return 'session';
   return 'none';
 }
-export const keyLocked = () => keyMode() === 'encrypted' && !unlocked;
+export const keyLocked = () => keyMode() === 'encrypted' && !unlocked && !proxyActive();
 export const getApiKey = () => localStorage.getItem(KEY_LS) || sessionStorage.getItem(KEY_SS) || unlocked || '';
-export const hasApiKey = () => keyMode() !== 'none';
+export const hasApiKey = () => keyMode() !== 'none' || proxyActive();
 export async function setApiKey(k, mode = 'local', pass = '') {
   localStorage.removeItem(KEY_LS); localStorage.removeItem(KEY_ENC); sessionStorage.removeItem(KEY_SS); unlocked = '';
   if (!k) return;
@@ -46,9 +47,12 @@ export const lockApiKey = () => { unlocked = ''; };
 const FALLBACK_MODELS = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2']);
 
 export async function askMentor({ model = 'claude-opus-5-5', system, summary, journal, history = [], question, onText, maxTokens = 4000 }) {
-  const apiKey = getApiKey();
+  const srv = proxyActive() ? serverConfig() : null;
+  const apiKey = srv ? 'proxy' : getApiKey();
   if (!apiKey) throw new Error(keyLocked() ? 'Desbloquea tu clave con tu frase en Ajustes.' : 'Configura tu clave de API de Anthropic en Ajustes para conversar con el mentor de IA.');
-  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+  // Con el servidor propio la clave real nunca está en el dispositivo: el proxy la añade.
+  const client = srv ? new Anthropic({ apiKey, baseURL: srv.url, defaultHeaders: { Authorization: `Bearer ${srv.token}` }, dangerouslyAllowBrowser: true, maxRetries: 1 })
+    : new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   let data = `DATOS REALES REGISTRADOS (JSON agregado generado por la app; null = sin datos):\n${JSON.stringify(summary)}`;
   if (journal) data += `\n\nDIARIO ESPIRITUAL (compartido voluntariamente por Edwin; trátalo con respeto y privacidad):\n${journal}`;
   const params = {
@@ -69,6 +73,7 @@ export async function askMentor({ model = 'claude-opus-5-5', system, summary, jo
     return { text, usage: msg.usage, model: msg.model, truncated: msg.stop_reason === 'max_tokens' };
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) throw new Error('La clave de API no es válida o fue revocada. Revísala en Ajustes.');
+    if (srv && e instanceof Anthropic.APIError && e.status === 402) throw new Error('Presupuesto mensual de tu servidor agotado.');
     if (e instanceof Anthropic.PermissionDeniedError) throw new Error('La clave no tiene permiso o el límite de gasto de tu Consola se alcanzó.');
     if (e instanceof Anthropic.RateLimitError) throw new Error('Límite de uso de la API alcanzado. Intenta en unos minutos.');
     if (e instanceof Anthropic.APIConnectionError) throw new Error('Sin conexión con Claude. El registro de hábitos sigue funcionando sin internet.');

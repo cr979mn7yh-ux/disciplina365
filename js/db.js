@@ -184,3 +184,14 @@ export async function requestPersistence() {
   try { if (navigator.storage?.persist) return await navigator.storage.persist(); } catch { /* no soportado */ }
   return false;
 }
+
+// Valores auxiliares en el mismo almacén (clave de sincronización no exportable, plan de avisos push).
+// No forman parte de la base de datos: no se exportan ni se sincronizan.
+export async function kvGet(key) {
+  const db = await open();
+  return new Promise((resolve, reject) => { const r = db.transaction(STORE, 'readonly').objectStore(STORE).get(key); r.onsuccess = () => resolve(r.result ?? null); r.onerror = () => reject(r.error); });
+}
+export async function kvPut(key, value) {
+  const db = await open();
+  return new Promise((resolve, reject) => { const tx = db.transaction(STORE, 'readwrite'); if (value === null) tx.objectStore(STORE).delete(key); else tx.objectStore(STORE).put(value, key); tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+}

@@ -15,6 +15,7 @@ import { getApiKey, hasApiKey, keyLocked, keyMode } from '../ai.js';
 import { memSettings } from '../core/memory.js';
 import { spendSummary, budgetOf } from '../core/spend.js';
 import { today } from '../app.js';
+import { serverConfig } from '../server.js';
 import * as V2 from './views2.js';
 import { adStats, adSummary } from '../core/autodominio.js';
 
@@ -494,6 +495,31 @@ function budgetForm(S) {
     <button type="submit">Guardar presupuesto</button></form>`;
 }
 
+
+function serverCard(S) {
+  const c = serverConfig();
+  if (!c?.token) return `<form class="card section stack" data-form="server-pair"><h3>Servidor propio (opcional)</h3>
+    <p class="small muted">Sirve para tres cosas: sincronizar el iPhone y la PC (cifrado de extremo a extremo: el servidor sólo guarda un bloque ilegible), recibir avisos con la app cerrada y que la clave de la IA viva en el servidor y no en el teléfono. Es un servidor tuyo en Cloudflare (plan gratuito); la guía está en server/README.md. Sin servidor la app funciona igual, sólo en este dispositivo.</p>
+    <div class="fields"><div><label>Dirección del servidor</label><input name="url" type="url" placeholder="https://disciplina365.tu-cuenta.workers.dev" autocomplete="off"></div>
+    <div><label>Token de administrador</label><input name="admin" type="password" autocomplete="off"></div>
+    <div><label>Nombre de este dispositivo</label><input name="name" placeholder="iPhone / PC"></div></div>
+    <p class="small muted">El token de administrador sólo se usa para emparejar y no se guarda. Este dispositivo recibe su propio token, que puedes revocar.</p>
+    <button type="submit">Emparejar este dispositivo</button></form>`;
+  const f = c.features || {};
+  const devs = Array.isArray(S.devices) ? `<ul class="small">${S.devices.map(d => `<li>${esc(d.name)}${d.me ? ' (este)' : ''} · desde ${esc((d.createdAt || '').slice(0, 10))}${d.revoked ? ' · <b>revocado</b>' : ` <button class="sm danger" data-act="device-revoke" data-id="${esc(d.id)}">Revocar</button>`}</li>`).join('')}</ul>
+    <input id="admin-revoke" type="password" placeholder="Token de administrador (sólo para revocar otro dispositivo)" autocomplete="off">` : '';
+  return `<div class="card section stack"><h3>Servidor propio</h3>
+    <p class="small muted">Conectado a <b>${esc(c.url)}</b> como «${esc(c.name || '')}».</p>
+    <h4>Sincronización</h4>${c.sync ? `<p class="small">Activada. Última: ${c.lastSync ? esc(new Date(c.lastSync).toLocaleString('es-DO')) : 'todavía no'}${c.pending ? ' · <b>pendiente</b> (se reintenta al volver internet)' : ''}${c.lastError ? ` · último error: ${esc(c.lastError)}` : ''}</p>
+      <div class="row"><button data-act="sync-now">Sincronizar ahora</button></div>` : `<form class="stack" data-form="server-sync"><p class="small muted">Elige una frase (mín. 10 caracteres) y usa la misma en todos tus dispositivos. Cifra tus datos antes de salir de aquí; el servidor no la conoce y, si la olvidas, nadie puede leer la copia del servidor (tus datos locales siguen intactos).</p>
+      <input name="pass" type="password" placeholder="Frase de sincronización" autocomplete="new-password"><button type="submit">Activar sincronización</button></form>`}
+    <h4>Avisos con la app cerrada</h4>${f.push === false ? '<p class="small muted">El servidor no tiene las claves de avisos configuradas.</p>' : `<p class="small muted">${c.push ? 'Activados.' : 'Desactivados.'} El servidor sólo conoce las horas; el texto del aviso lo arma tu teléfono y no dice nada íntimo. En iPhone necesitas iOS 16.4+ y abrir la app desde la pantalla de inicio.</p>
+      <div class="row">${c.push ? '<button data-act="push-off">Desactivar avisos</button>' : '<button data-act="push-on">Activar avisos</button>'}</div>`}
+    <h4>Clave de la IA en el servidor</h4>${f.proxy ? `<p class="small muted">${c.proxy ? 'El mentor usa la clave del servidor (con su propio tope mensual).' : 'El mentor usa la clave de este dispositivo.'}</p>
+      <div class="row">${c.proxy ? '<button data-act="proxy-off">Usar la clave de este dispositivo</button>' : '<button data-act="proxy-on">Usar la clave del servidor</button>'}</div>` : '<p class="small muted">El servidor no tiene una clave de IA guardada.</p>'}
+    <h4>Dispositivos</h4><div class="row"><button class="sm" data-act="devices-load">Ver dispositivos</button><button class="sm danger" data-act="server-disconnect">Desconectar este dispositivo</button></div>${devs}</div>`;
+}
+
 // ---------- Ajustes ----------
 export function settings(S) {
   const st = S.db.settings;
@@ -527,6 +553,8 @@ export function settings(S) {
     <div class="card stack"><h3>Notificaciones</h3><p class="small muted">Permiso: <b>${esc(notif)}</b>. En iPhone las notificaciones web sólo funcionan con la app instalada en la pantalla de inicio y no se pueden programar con la app cerrada; para recordatorios fiables usa los Atajos de iOS.</p>
       <div class="row"><button data-act="notif-perm">Permitir notificaciones</button><button data-act="notif-test">Probar</button></div><a class="btn" href="#/atajos">Configurar recordatorios y monitoreo con Atajos</a></div>
   </div>
+
+  ${serverCard(S)}
 
   <div class="grid g2 section">
     <div class="card stack"><h3>Diario espiritual</h3>${st.journalCrypto ? '<p class="small">Cifrado activado. La frase no se guarda en ningún sitio: si la olvidas, las entradas cifradas no se pueden recuperar.</p>' : `

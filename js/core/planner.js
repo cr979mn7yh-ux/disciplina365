@@ -144,7 +144,8 @@ export function weeklyAlertsICS(db, startDay, { reviewTime = null, now = new Dat
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Disciplina 365//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Disciplina 365',
     'BEGIN:VTIMEZONE', `TZID:${TZ}`, 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:-0400', 'TZOFFSETTO:-0400', 'TZNAME:AST', 'END:STANDARD', 'END:VTIMEZONE'];
   const alarm = (mins, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text}`, `TRIGGER:-PT${mins}M`, 'END:VALARM'];
-  const event = (uid, day, from, to, summary, rule) => lines.push('BEGIN:VEVENT', `UID:${uid}@disciplina365`, `DTSTAMP:${stamp}`,
+  const entries = [];
+  const event = (uid, day, from, to, summary, rule) => entries.push({ uid, day, from, to, summary, weekly: rule.includes('WEEKLY'), dow: weekdayOfKey(day), pillar: uid.split('-').pop() }) && lines.push('BEGIN:VEVENT', `UID:${uid}@disciplina365`, `DTSTAMP:${stamp}`,
     `DTSTART;TZID=${TZ}:${local(day, from)}`, `DTEND;TZID=${TZ}:${local(day, to)}`, rule, `SUMMARY:${summary}`, 'DESCRIPTION:Disciplina 365',
     ...alarm(5, summary), ...alarm(0, summary), 'END:VEVENT');
   let count = 0;
@@ -183,5 +184,16 @@ export function weeklyAlertsICS(db, startDay, { reviewTime = null, now = new Dat
     }
   }
   lines.push('END:VCALENDAR');
-  return { ics: lines.join('\r\n'), count };
+  return { ics: lines.join('\r\n'), count, entries };
+}
+
+// Programación para Web Push: mismas horas que el Calendario. Al servidor sólo van hora y días;
+// los textos (discretos) se quedan en el dispositivo para el service worker.
+export function pushSchedule(db, startDay) {
+  return weeklyAlertsICS(db, startDay).entries.map(e => ({
+    at: e.weekly ? toHM(e.from) : `${e.day}T${toHM(e.from)}`, days: e.weekly ? [e.dow] : null,
+    pillar: e.pillar === 'revision' ? 'review' : e.pillar, title: 'Disciplina 365',
+    body: e.pillar === 'revision' ? 'Hora de la revisión del día.' : `Ahora: ${e.summary}.`,
+    goal: e.pillar === 'reading' ? db.settings.goals.reading : e.to - e.from,
+  }));
 }

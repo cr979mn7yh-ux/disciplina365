@@ -18,7 +18,8 @@ import * as V from './ui/views.js';
 import * as V2 from './ui/views2.js';
 import * as V3 from './ui/views3.js';
 import { evaluatePromises, evaluateInterventions, detectInterventions } from './core/engine.js';
-import { planToICS, weeklyAlertsICS, toMin, wakeFor } from './core/planner.js';
+import { planToICS, weeklyAlertsICS, toMin, wakeFor, pushSchedule } from './core/planner.js';
+import { serverConfig, pairDevice, enableSync, runSync, enablePush, updatePushSchedule, disablePush, setProxy, listDevices, revokeDevice, disconnect } from './server.js';
 import { memSettings, currentConversation, startConversation, appendMessage, messagesOf, sessionHistory, memoryContext, consolidate, correctMemory, forgetMemory, forgetConversation, exportMemory, addMemory } from './core/memory.js';
 import { checkBudget, recordSpend, budgetOf } from './core/spend.js';
 import { rubric, regenerationNote } from './core/quality.js';
@@ -29,10 +30,36 @@ import { toCSV } from './ui/export.js';
 export const S = { db: null, route: '', parts: [], params: {}, journalKey: null, chat: [], pendingTimer: null, busy: false, reportDay: null, ad: null, adTouched: 0, urge: null, kb: [], kbMeta: null, persona: null };
 export const today = () => dayKey(new Date(), S.db.settings.tz);
 // Guardar de verdad: si otra pestaña escribió, se fusiona; si falla, se avisa y no se confirma nada.
-async function persist() {
+async function persist({ fromSync = false } = {}) {
   const r = await save(S.db);
   if (r.merged && r.db) { const rev = r.db.rev; S.db = mergeDB(r.db, S.db).db; S.db.rev = rev; }
+  if (r.ok && !fromSync) scheduleSync();
   return r;
+}
+
+// ---------- Servidor opcional: sincronización automática y avisos push ----------
+let syncTimer = null;
+function scheduleSync(ms = 15000) { if (!serverConfig()?.sync) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => doSync(), ms); }
+async function doSync({ manual = false } = {}) {
+  if (!serverConfig()?.sync) return;
+  try {
+    const res = await runSync(S.db);
+    if (!res) return;
+    const rev = S.db.rev;
+    S.db = mergeDB(res.db, S.db).db; S.db.rev = rev; // conserva lo que cambiaste mientras sincronizaba
+    await persist({ fromSync: true });
+    if (manual || res.stats.added || res.stats.updated) { if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) render(); }
+    if (manual) toast(`Sincronizado: ${res.stats.added} nuevos y ${res.stats.updated} actualizados desde tus otros dispositivos.`);
+  } catch (e) {
+    if (manual || e.code === 'pass' || e.code === 'auth') toast(e.message);
+  }
+}
+async function refreshPush(force = false) {
+  const c = serverConfig();
+  if (!c?.push) return;
+  const key = 'd365-push-day';
+  if (!force && lsGet(key) === today()) return;
+  try { await updatePushSchedule(pushSchedule(S.db, today())); lsSet(key, today()); } catch { /* se reintenta otro día */ }
 }
 function saveBanner() {
   let el = document.getElementById('save-banner');
@@ -214,6 +241,14 @@ const ACT = {
   'mem-export': () => download(`disciplina365-memoria-${today()}.json`, JSON.stringify(exportMemory(S.db), null, 2)),
   'mem-consolidate': () => { const r = consolidate(S.db, today()); commit(`Consolidación: ${r.sessions} sesiones resumidas, ${r.chapters} capítulos nuevos, ${r.evaluated} compromisos evaluados.`); },
   'wake-plan-off': () => { setSetting(S.db, 'wakePlan', null, { reason: 'Plan de despertar quitado' }); commit('Plan de despertar quitado. Vuelve a crear las alertas.'); },
+  'sync-now': () => doSync({ manual: true }),
+  'push-on': async () => { try { await enablePush(pushSchedule(S.db, today())); lsSet('d365-push-day', today()); render(); toast('Avisos push activados: te llegarán aunque la app esté cerrada.'); } catch (e) { toast(e.message); } },
+  'push-off': async () => { await disablePush(); render(); toast('Avisos push desactivados.'); },
+  'proxy-on': () => { setProxy(true); render(); toast('El mentor usará la clave guardada en tu servidor.'); },
+  'proxy-off': () => { setProxy(false); render(); toast('El mentor usará la clave de este dispositivo.'); },
+  'devices-load': async () => { try { S.devices = await listDevices(); render(); } catch (e) { toast(e.message); } },
+  'device-revoke': async el => { if (!confirmTwice(el)) return; try { await revokeDevice(el.dataset.id, document.getElementById('admin-revoke')?.value.trim()); S.devices = await listDevices().catch(() => []); render(); toast('Dispositivo revocado: ya no puede entrar.'); } catch (e) { toast(e.message); } },
+  'server-disconnect': async el => { if (!confirmTwice(el)) return; await disconnect(); S.devices = null; render(); toast('Este dispositivo se desconectó del servidor. Tus datos locales siguen intactos.'); },
   'key-lock': () => { lockApiKey(); render(); toast('Clave bloqueada.'); },
   'api-key-clear': async () => { await setApiKey(''); commit('Clave eliminada de este dispositivo. Revócala también en console.anthropic.com si crees que se filtró.'); },
   'checkin': el => { addRecord(S.db, 'checkins', { day: today(), mood: el.dataset.mood }); commit(el.dataset.mood === 'bueno' ? 'Buen día. Agradécelo también: tu relación con Dios no depende de tus circunstancias.' : 'Registrado.'); },
@@ -369,10 +404,19 @@ const FORMS = {
     setSetting(S.db, 'wakeTime', f.now, { reason: 'Despertar progresivo' });
     setSetting(S.db, 'wakePlan', { start: f.start, target: f.target, startDay: f.startDay, step: Math.max(5, Number(f.step) || 15), everyDays: Math.max(1, Number(f.everyDays) || 7) }, { reason: 'Despertar progresivo' });
     history.replaceState(null, '', '#/plan');
+    refreshPush(true);
     const r = weeklyAlertsICS(S.db, today());
     const how = download('disciplina365-alertas.ics', r.ics, 'text/calendar');
     commit(how === 'download' ? `Plan guardado. Abre el archivo descargado y pulsa «Añadir todo»: ${r.count} alertas, las viejas se reemplazan.`
       : `Plan guardado. En el menú que se abre elige Calendario (o «Guardar en Archivos» y ábrelo desde Archivos) y pulsa «Añadir todo»: ${r.count} alertas.`);
+  },
+  'server-pair': async f => {
+    try { await pairDevice(f.url?.trim(), f.admin?.trim(), f.name?.trim() || 'Dispositivo'); render(); toast('Dispositivo emparejado con tu servidor.'); }
+    catch (e) { toast('No se pudo emparejar: ' + e.message); }
+  },
+  'server-sync': async f => {
+    try { await enableSync(f.pass || ''); render(); toast('Sincronización activada. Sincronizando…'); await doSync({ manual: true }); }
+    catch (e) { toast(e.message); }
   },
   budget: f => {
     const b = { monthlyUSD: Math.max(0, Number(f.monthlyUSD) || 0), dailyRequests: Math.max(0, Math.round(Number(f.dailyRequests) || 0)), maxOutputTokens: Math.min(16000, Math.max(1024, Math.round(Number(f.maxOutputTokens) || 4000))), minSecondsBetween: Math.max(0, Number(f.minSecondsBetween) || 0), regenerations: Math.max(0, Math.min(2, Math.round(Number(f.regenerations) || 0))) };
@@ -808,6 +852,10 @@ async function boot() {
     navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW no registrado', err));
   }
   requestPersistence();
+  window.addEventListener('online', () => doSync());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { doSync(); refreshPush(); } });
+  setInterval(() => doSync(), 10 * 60000);
+  doSync(); refreshPush();
   window.__d365 = { S, storageMode: () => storageMode, storeStatus }; // diagnóstico y pruebas
 }
 
