@@ -8,7 +8,7 @@ import { mergeDB, sanitizeDB } from './core/merge.js';
 import { deriveKey, encryptText, decryptText, newSalt, makeVerifier, checkVerifier, encryptBackup, decryptBackup } from './core/crypto.js';
 import { summaryForAI } from './core/reports.js';
 import { distractionWarning, MENTOR_SYSTEM_PROMPT, AUTODOMINIO_PROMPT } from './core/mentor.js';
-import { createMentor, normalizeKB, setCustomRules, INTENSITY, CRISIS_RESOURCES } from './core/personality.js';
+import { createMentor, normalizeKB, setCustomRules, INTENSITY, CRISIS_RESOURCES, principlesFor } from './core/personality.js';
 import { addLibraryItem, setLibraryStatus } from './core/library.js';
 import { mentorFor } from './ui/mentorui.js';
 import { getTimer, startTimer, pauseTimer, resumeTimer, stopTimer, discardTimer, elapsedMs, fmtClock } from './timer.js';
@@ -20,7 +20,8 @@ import * as V3 from './ui/views3.js';
 import { evaluatePromises, evaluateInterventions, detectInterventions } from './core/engine.js';
 import { planToICS, weeklyAlertsICS, toMin, wakeFor } from './core/planner.js';
 import { memSettings, currentConversation, startConversation, appendMessage, messagesOf, sessionHistory, memoryContext, consolidate, correctMemory, forgetMemory, forgetConversation, exportMemory, addMemory } from './core/memory.js';
-import { checkBudget, recordSpend } from './core/spend.js';
+import { checkBudget, recordSpend, budgetOf } from './core/spend.js';
+import { rubric, regenerationNote } from './core/quality.js';
 import { createVault, openVault, sealVault, adStats, adSummary } from './core/autodominio.js';
 import { verseOfDay } from './core/bible.js';
 import { toCSV } from './ui/export.js';
@@ -373,7 +374,7 @@ const FORMS = {
     commit(`Plan guardado. Abre el archivo descargado y pulsa «Añadir todo»: ${r.count} alertas, las viejas se reemplazan.`);
   },
   budget: f => {
-    const b = { monthlyUSD: Math.max(0, Number(f.monthlyUSD) || 0), dailyRequests: Math.max(0, Math.round(Number(f.dailyRequests) || 0)), maxOutputTokens: Math.min(16000, Math.max(1024, Math.round(Number(f.maxOutputTokens) || 4000))), minSecondsBetween: Math.max(0, Number(f.minSecondsBetween) || 0) };
+    const b = { monthlyUSD: Math.max(0, Number(f.monthlyUSD) || 0), dailyRequests: Math.max(0, Math.round(Number(f.dailyRequests) || 0)), maxOutputTokens: Math.min(16000, Math.max(1024, Math.round(Number(f.maxOutputTokens) || 4000))), minSecondsBetween: Math.max(0, Number(f.minSecondsBetween) || 0), regenerations: Math.max(0, Math.min(2, Math.round(Number(f.regenerations) || 0))) };
     setSetting(S.db, 'mentor.budget', b, { reason: 'Presupuesto del mentor de IA' }); commit('Presupuesto guardado.');
   },
   'mem-settings': f => {
@@ -635,11 +636,26 @@ async function askAI(q) {
       onText: x => { S.chat[S.chat.length - 1].content += x; if (out) out.textContent = S.chat[S.chat.length - 1].content; },
     });
     recordSpend(S.db, t, { model: r.model || model, usage: r.usage, purpose: 'chat' });
+    // Rúbrica de calidad (sin coste). Si no pasa y Edwin permitió regenerar, un intento más dentro del presupuesto.
+    const prev = (S.db.messages || []).filter(m => m.role === 'assistant' && !m.deleted && !m.withheld).slice(-6).map(m => m.content);
+    const qctx = { summary, principles: principlesFor(M.ctx, M.topicOfPending(), q, 6, { free: true }), failures: M.ctx.score.failed, excuses: /excusa|no pude|no tuve tiempo|no me dio/i.test(q), memory: summary.memoriaConversacional, previous: prev, level: M.ctx.intensity.level, adapted: M.ctx.intensity.adapted, crisis: M.ctx.intensity.crisis };
+    let qr = rubric(r.text, qctx);
+    const maxRegen = Math.max(0, Math.min(2, Number(budgetOf(S.db).regenerations) || 0));
+    for (let i = 0; i < maxRegen && !qr.pass && !r.refused; i++) {
+      const b2 = checkBudget(S.db, t, { model, promptChars: promptChars + r.text.length + 600, now: new Date(Date.now() + 1e7) });
+      if (!b2.ok) break;
+      S.chat[S.chat.length - 1].content = r.text + '\n\n[Mejorando la respuesta: no alcanzó el estándar del mentor…]'; if (out) out.textContent = S.chat[S.chat.length - 1].content;
+      const r2 = await askMentor({ model, system, summary, journal, history: [...history, { role: 'user', content: q }, { role: 'assistant', content: r.text }], question: regenerationNote(qr), maxTokens: b2.maxTokens });
+      recordSpend(S.db, t, { model: r2.model || model, usage: r2.usage, purpose: 'regeneracion' });
+      const q2 = rubric(r2.text, qctx);
+      if (q2.score > qr.score) { r.text = r2.text; qr = q2; }
+    }
     S.chat[S.chat.length - 1].content = r.text + (r.truncated ? '\n\n[Respuesta cortada por el límite de tokens de tu presupuesto]' : '');
+    S.chat[S.chat.length - 1].rubric = qr;
     if (conv && !r.refused) appendMessage(S.db, conv, 'assistant', r.text, { day: t });
     const qc = M.check(r.text, { kind: 'chat', failure: M.ctx.score.failed.length > 0 });
     S.chat[S.chat.length - 1].quality = qc;
-    addRecord(S.db, 'mentorQuality', { day: t, model: r.model || model, level: M.ctx.intensity.level, identity: M.ctx.identity.version, ok: qc.ok, issues: qc.issues.map(i => i.id), score: qc.score ?? null });
+    addRecord(S.db, 'mentorQuality', { day: t, model: r.model || model, level: M.ctx.intensity.level, identity: M.ctx.identity.version, ok: qc.ok && qr.pass, issues: qc.issues.map(i => i.id), score: qr.score, dims: qr.dims });
   } catch (e) {
     recordSpend(S.db, t, { model, usage: null, purpose: 'chat', ok: false, error: e.message });
     S.chat[S.chat.length - 1].content = '⚠ ' + e.message;

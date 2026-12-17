@@ -72,7 +72,7 @@ export function defaultSettings() {
     bibleVersionNote: 'RVR1960',
     mentor: { model: 'claude-opus-5-5', includeJournal: false, intensity: 3, customRules: [], customVersion: 0, customHistory: [], excluded: [],
       memory: { enabled: true, keepSensitive: false, sendSensitive: false, budgetChars: 3500 },
-      budget: { monthlyUSD: 5, dailyRequests: 30, maxOutputTokens: 4000, minSecondsBetween: 5 } },
+      budget: { monthlyUSD: 5, dailyRequests: 30, maxOutputTokens: 4000, minSecondsBetween: 5, regenerations: 0 } },
     profile: null, // null = perfil por defecto del mentor (personality.js DEFAULT_PROFILE)
     // Mínimos de recuperación: sólo se aplican en un día declarado «difícil» y nunca cuentan como cumplimiento completo.
     minimums: { god: 5, trading: 15, exercise: 10, reading: 1 },

@@ -10,6 +10,7 @@
 // modifica sola; las reglas personales que Edwin añade quedan versionadas y auditadas
 // (ver setCustomRules), y una prueba automática falla si alguien cambia la identidad sin
 // subir la versión (tests/identity.lock.json).
+import { retrieveV2 } from './rerank.js';
 import { PILLARS, uid } from './model.js';
 import { scoreDay } from './scoring.js';
 import { streaks, consecutiveFailures } from './streaks.js';
@@ -192,9 +193,14 @@ export function buildContext(db, day, opts = {}) {
 }
 
 // Principios relevantes para un tema (base pública + biblioteca verificada de Edwin).
-export function principlesFor(ctx, topic, extra = '', k = 2) {
+// Con `free` (pregunta libre de Edwin) se usa la recuperación híbrida por situaciones (rerank.js)
+// y se completa con los principios del tema.
+export function principlesFor(ctx, topic, extra = '', k = 2, { free = false } = {}) {
   const pool = ctx.kb.concat(ctx.library.map(x => ({ id: x.id, title: x.title, summary: x.summary || x.note || '', application: '', keywords: x.keywords || [], domains: [], verified: true, fromLibrary: true })));
-  return retrieve(pool, topicQuery(topic, extra), k);
+  if (!free || String(extra).trim().length < 8) return retrieve(pool, topicQuery(topic, extra), k);
+  const out = retrieveV2(pool.filter(p => p.verified !== false), extra, k);
+  for (const p of retrieve(pool, topicQuery(topic, extra), k)) if (out.length < k && !out.some(x => x.id === p.id)) out.push(p);
+  return out;
 }
 
 // ---------- Voz: aplica la personalidad a cualquier mensaje local ----------
@@ -303,7 +309,7 @@ export function notification(ctx, kind, arg) {
 // ---------- Prompt del sistema para la IA ----------
 export function systemPrompt(ctx, { basePrompt = '', topic = 'general', question = '' } = {}) {
   const lv = ctx.intensity;
-  const princ = principlesFor(ctx, topic, question, 6);
+  const princ = principlesFor(ctx, topic, question, 6, { free: !!question });
   const parts = [
     `IDENTIDAD (versión ${IDENTITY.version}, huella ${ctx.identity.fingerprint}). ${IDENTITY.role} ${IDENTITY.inspiration} ${IDENTITY.scope}`,
     IDENTITY.purpose,

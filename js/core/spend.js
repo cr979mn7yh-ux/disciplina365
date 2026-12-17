@@ -13,7 +13,7 @@ const priceOf = model => PRICES[model] || PRICES['claude-opus-5-5'];
 export const costOf = (model, input, output) => (input * priceOf(model).in + output * priceOf(model).out) / 1e6;
 export const estimateTokens = chars => Math.ceil(chars / 3.5);
 
-export const budgetOf = db => ({ monthlyUSD: 5, dailyRequests: 30, maxOutputTokens: 4000, minSecondsBetween: 5, ...(db.settings.mentor?.budget || {}) });
+export const budgetOf = db => ({ monthlyUSD: 5, dailyRequests: 30, maxOutputTokens: 4000, minSecondsBetween: 5, regenerations: 0, ...(db.settings.mentor?.budget || {}) });
 
 export function spendSummary(db, todayKey) {
   const month = todayKey.slice(0, 7);
