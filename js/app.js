@@ -18,7 +18,7 @@ import * as V from './ui/views.js';
 import * as V2 from './ui/views2.js';
 import * as V3 from './ui/views3.js';
 import { evaluatePromises, evaluateInterventions, detectInterventions } from './core/engine.js';
-import { planToICS } from './core/planner.js';
+import { planToICS, weeklyAlertsICS } from './core/planner.js';
 import { createVault, openVault, sealVault, adStats, adSummary } from './core/autodominio.js';
 import { verseOfDay } from './core/bible.js';
 import { toCSV } from './ui/export.js';
@@ -189,6 +189,7 @@ const ACT = {
     commit('Compromiso registrado. No necesito otra promesa: ejecútala ahora.');
   },
   'promise-set': el => { updateRecord(S.db, 'promises', el.dataset.id, { status: el.dataset.status, resolvedAt: new Date().toISOString() }, 'Revisión manual'); commit('Actualizado.'); },
+  'ics-weekly': () => { const r = weeklyAlertsICS(S.db, today()); download('disciplina365-alertas.ics', r.ics, 'text/calendar'); toast(`${r.count} alertas semanales listas: ábrelas y pulsa «Añadir todo» al Calendario.`); },
   'ics': () => download(`disciplina365-plan-${today()}.ics`, planToICS(S.db, today(), 7), 'text/calendar'),
   'strict-on': () => { S.db.settings.strict.enabled = true; S.db.settings.updatedAt = new Date().toISOString(); addRecord(S.db, 'strictLog', { day: today(), at: new Date().toISOString(), action: 'activar' }); commit('Modo Disciplina Estricta activado.'); },
   'ad-lock': () => { S.ad = null; location.hash = '#/'; },

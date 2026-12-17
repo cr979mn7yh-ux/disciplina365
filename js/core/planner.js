@@ -114,3 +114,46 @@ export function planToICS(db, startDay, days = 7) {
   lines.push('END:VCALENDAR');
   return lines.join('\r\n');
 }
+
+// Alertas semanales recurrentes (.ics con RRULE): se importan una vez y se repiten cada semana
+// sin servidor y con la app cerrada. Usa el plan de un día sin registros de cada día de la semana.
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+export function weeklyAlertsICS(db, startDay, { reviewTime = null, now = new Date() } = {}) {
+  // Hora local con TZID: así BYDAY se evalúa en el día local aunque en UTC ya sea el día siguiente
+  // (p. ej. la revisión de las 22:15 del miércoles es jueves 02:15 UTC).
+  const stamp = now.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const local = (day, min) => `${day.replace(/-/g, '')}T${toHM(min).replace(':', '')}00`;
+  const TZ = 'America/Santo_Domingo';
+  const blank = { ...db, activities: [], impediments: [], hardDays: [], screen: [] };
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Disciplina 365//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Disciplina 365',
+    'BEGIN:VTIMEZONE', `TZID:${TZ}`, 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:-0400', 'TZOFFSETTO:-0400', 'TZNAME:AST', 'END:STANDARD', 'END:VTIMEZONE'];
+  const alarm = (mins, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${text}`, `TRIGGER:-PT${mins}M`, 'END:VALARM'];
+  const event = (uid, day, from, to, summary, rule) => lines.push('BEGIN:VEVENT', `UID:${uid}@disciplina365`, `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=${TZ}:${local(day, from)}`, `DTEND;TZID=${TZ}:${local(day, to)}`, rule, `SUMMARY:${summary}`, 'DESCRIPTION:Disciplina 365',
+    ...alarm(5, summary), ...alarm(0, summary), 'END:VEVENT');
+  let count = 0;
+  for (let i = 1; i <= 7; i++) {
+    const day = addDays(startDay, i);
+    const wd = weekdayOfKey(day);
+    for (const b of planDay(blank, day).blocks) {
+      const goal = b.pillar === 'reading' ? `${db.settings.goals.reading} pág` : `${b.to - b.from} min`;
+      event(`d365-semanal-${BYDAY[wd]}-${b.pillar}`, day, b.from, b.to,
+        `${PILLAR_INFO[b.pillar].name} (${goal})${b.kind === 'minimo' ? ' - mínimo' : ''}`, `RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[wd]}`);
+      count++;
+    }
+  }
+  const rv = reviewTime || db.settings.nightReviewTime;
+  if (rv) {
+    // La revisión nunca cae en clase: si el último bloque ocupado termina después, va 15 min tras él.
+    for (let i = 1; i <= 7; i++) {
+      const day = addDays(startDay, i);
+      const wd = weekdayOfKey(day);
+      const lastEnd = Math.max(0, ...busyBlocks(db.settings, day).map(b => b.to));
+      const at = Math.max(toMin(rv), lastEnd ? lastEnd + 15 : 0);
+      event(`d365-semanal-${BYDAY[wd]}-revision`, day, at, at + 10, 'Revisión del día', `RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[wd]}`);
+      count++;
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return { ics: lines.join('\r\n'), count };
+}

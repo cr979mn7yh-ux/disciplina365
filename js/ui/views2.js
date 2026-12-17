@@ -166,7 +166,9 @@ export function plan(S) {
       ${pFull.tight ? '<p class="small muted">Día ajustado: tu horario deja menos de 30 min de margen para tus compromisos.</p>' : ''}
       <p class="small muted">Horas en que sueles cumplir (aprendido de tus registros): ${PILLARS.map(x => `${PILLAR_INFO[x].short} ${pFull.preferred[x] != null ? pFull.preferred[x] + ':00' : '—'}`).join(' · ')}</p></div>
     <div class="card stack"><h3>Calendario</h3><p class="small muted">Descarga el plan de 7 días como archivo .ics e impórtalo en el Calendario del iPhone o en Outlook: cada bloque llega con su alarma, aunque la app esté cerrada.</p>
-      <button data-act="ics">Exportar plan de 7 días (.ics)</button></div>
+      <button data-act="ics-weekly">Crear alertas semanales (se repiten siempre)</button>
+      <p class="small muted">Recomendado: un solo archivo con tus 4 compromisos y la revisión nocturna según tu horario, con aviso 5 min antes y a la hora. Se repiten cada semana aunque la app esté cerrada. Si cambias el horario, vuelve a crearlas: las anteriores se reemplazan.</p>
+      <button class="ghost" data-act="ics">Exportar sólo los próximos 7 días (.ics)</button></div>
   </div>
   <div class="card section"><h3>Semana</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${days.map(col).join('')}</div>
     <p class="small dim">Gris: trabajo/universidad. Verde: compromisos planificados. Gris claro: sólo cabe el mínimo.</p></div>
