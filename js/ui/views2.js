@@ -198,6 +198,8 @@ export function plan(S) {
     <details><summary class="small">Añadir bloque</summary><div class="fields" style="margin-top:8px"><div><label>Actividad</label><input name="label_new"></div><div><label>Desde</label><input type="time" name="from_new"></div><div><label>Hasta</label><input type="time" name="to_new"></div>
       <div class="checks">${DOW.map((d, w) => `<label><input type="checkbox" name="days_new" value="${w}">${d}</label>`).join('')}</div></div></details>
     <div class="fields"><div><label>Despertar</label><input type="time" name="wakeTime" value="${st.wakeTime}"></div><div><label>Dormir</label><input type="time" name="sleepTime" value="${st.sleepTime}"></div><div><label>Traslado antes de cada bloque (min)</label><input type="number" name="bufferMin" value="${st.bufferMin}"></div></div>
+    <h3>Horas fijas (opcional)</h3><p class="small muted">Si eliges una hora, ese compromiso va ahí todos los días y las alertas también. Vacío = la app busca el mejor hueco.</p>
+    <div class="fields">${PILLARS.map(x => `<div><label>${PILLAR_INFO[x].short}</label><input type="time" name="fixed_${x}" value="${esc(st.fixedTimes?.[x] || '')}"></div>`).join('')}</div>
     <h3>Mínimos de recuperación (sólo en días difíciles declarados)</h3>
     <div class="fields">${PILLARS.map(x => `<div><label>${PILLAR_INFO[x].short} (${PILLAR_INFO[x].unit})</label><input type="number" min="1" name="min_${x}" value="${st.minimums[x]}"></div>`).join('')}</div>
     <div><label>Motivo del cambio</label><input name="reason" placeholder="Ej.: nuevo semestre"></div>

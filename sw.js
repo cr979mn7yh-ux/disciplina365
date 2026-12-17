@@ -1,5 +1,5 @@
 // Service worker: la app completa funciona sin conexión.
-const VERSION = 'd365-v1.5.0';
+const VERSION = 'd365-v1.5.1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/styles.css',
   'js/app.js', 'js/db.js', 'js/timer.js', 'js/ai.js',

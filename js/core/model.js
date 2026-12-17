@@ -61,7 +61,8 @@ export function defaultSettings() {
     entertainmentLimit: 60,
     warnings: [30, 45, 60],
     wakeTime: '06:00',
-    wakePlan: null,   // despertar progresivo { start, target, startDay, step, everyDays }
+    wakePlan: null,
+    fixedTimes: {},   // hora fija por compromiso, p. ej. { god: '22:30' }: el plan lo pone ahí todos los días   // despertar progresivo { start, target, startDay, step, everyDays }
     sleepTime: '22:30',
     nightReviewTime: '21:30',
     churchDay: 0, // domingo

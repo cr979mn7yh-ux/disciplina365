@@ -71,8 +71,19 @@ export function planDay(db, day, { nowMin = null } = {}) {
   let windows = freeWindows(st, day, nowMin != null ? Math.ceil(nowMin / 5) * 5 : null);
   const pref = preferredHours(db, day);
   const blocks = [], unplaced = [];
+  const fixed = st.fixedTimes || {};
   for (const p of PILLARS) {
     const ps = s.pillars[p];
+    if (!/^\d\d:\d\d$/.test(fixed[p] || '') || ['cumplido', 'justificado'].includes(ps.status)) continue;
+    // Hora fija elegida por ti: se respeta aunque caiga después de la hora de dormir o pegada a clase.
+    const from = toMin(fixed[p]), dur = durationFor(p, ps.goal - ps.amount);
+    if (nowMin != null && from + dur <= nowMin) { unplaced.push(p); continue; }
+    blocks.push({ pillar: p, from, to: from + dur, kind: 'completo', fixed: true, reason: 'Hora fija.' });
+    windows = windows.flatMap(x => [{ from: x.from, to: Math.min(x.to, from) }, { from: Math.max(x.from, from + dur), to: x.to }]).filter(y => y.to - y.from >= 5);
+  }
+  for (const p of PILLARS) {
+    const ps = s.pillars[p];
+    if (/^\d\d:\d\d$/.test(fixed[p] || '')) continue;
     if (['cumplido', 'justificado'].includes(ps.status)) continue;
     const full = durationFor(p, ps.goal - ps.amount);
     const minimum = durationFor(p, Math.max(0, (st.minimums?.[p] ?? ps.goal) - ps.amount));

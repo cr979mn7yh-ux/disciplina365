@@ -540,6 +540,8 @@ const FORMS = {
     if (JSON.stringify(sched) !== old) setSetting(S.db, 'schedule', sched, { reason: f.reason || '' });
     for (const k of ['wakeTime', 'sleepTime']) if (f[k]) setSetting(S.db, k, f[k], { reason: f.reason || '' });
     if (f.bufferMin) setSetting(S.db, 'bufferMin', Number(f.bufferMin));
+    const fx = {}; for (const p of PILLARS) if (/^\d\d:\d\d$/.test(f['fixed_' + p] || '')) fx[p] = f['fixed_' + p];
+    if (JSON.stringify(fx) !== JSON.stringify(S.db.settings.fixedTimes || {})) { setSetting(S.db, 'fixedTimes', fx, { reason: f.reason || 'Horas fijas' }); refreshPush(true); }
     for (const p of PILLARS) { const v = num(f['min_' + p]); if (v > 0) setSetting(S.db, 'minimums.' + p, v, { reason: f.reason || '', effectiveDay: today() }); }
     S.db.settings.updatedAt = new Date().toISOString();
     commit('Horario guardado. El plan se recalculó.');
@@ -756,7 +758,8 @@ function scheduler() {
     onceToday('timer-' + t.pillar + '-' + t.startedAt, async () => { const ok = await N('timer', 'timer', t.targetMin); navigator.vibrate?.(300); return ok; });
   }
   if (resting) return;
-  if (mins >= wake && mins < wake + 120 && sc.pillars.god.status !== 'cumplido') {
+  const godFixed = /^\d\d:\d\d$/.test(st.fixedTimes?.god || '') ? hm(st.fixedTimes.god) : null;
+  if (mins >= wake && mins < wake + 120 && sc.pillars.god.status !== 'cumplido' && (godFixed == null || godFixed < 12 * 60)) {
     onceToday('morning', () => N('morning', 'morning'));
   }
   if (mins >= 19 * 60 && sc.failed.length) onceToday('pending', () => N('pending', 'pending', sc.failed.length));
