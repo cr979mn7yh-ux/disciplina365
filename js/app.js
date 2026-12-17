@@ -226,7 +226,7 @@ const ACT = {
     commit('Compromiso registrado. No necesito otra promesa: ejecútala ahora.');
   },
   'promise-set': el => { updateRecord(S.db, 'promises', el.dataset.id, { status: el.dataset.status, resolvedAt: new Date().toISOString() }, 'Revisión manual'); commit('Actualizado.'); },
-  'ics-weekly': () => { const r = weeklyAlertsICS(S.db, today()); download('disciplina365-alertas.ics', r.ics, 'text/calendar'); toast(`${r.count} alertas semanales listas: ábrelas y pulsa «Añadir todo» al Calendario.`); },
+  'ics-weekly': () => { const r = weeklyAlertsICS(S.db, today()); const how = download('disciplina365-alertas.ics', r.ics, 'text/calendar'); toast(how === 'download' ? `${r.count} alertas listas: abre el archivo y pulsa «Añadir todo».` : `${r.count} alertas listas: elige Calendario o «Guardar en Archivos» en el menú y luego «Añadir todo».`); },
   'ics': () => download(`disciplina365-plan-${today()}.ics`, planToICS(S.db, today(), 7), 'text/calendar'),
   'strict-on': () => { S.db.settings.strict.enabled = true; S.db.settings.updatedAt = new Date().toISOString(); addRecord(S.db, 'strictLog', { day: today(), at: new Date().toISOString(), action: 'activar' }); commit('Modo Disciplina Estricta activado.'); },
   'ad-lock': () => { S.ad = null; location.hash = '#/'; },
@@ -370,8 +370,9 @@ const FORMS = {
     setSetting(S.db, 'wakePlan', { start: f.start, target: f.target, startDay: f.startDay, step: Math.max(5, Number(f.step) || 15), everyDays: Math.max(1, Number(f.everyDays) || 7) }, { reason: 'Despertar progresivo' });
     history.replaceState(null, '', '#/plan');
     const r = weeklyAlertsICS(S.db, today());
-    download('disciplina365-alertas.ics', r.ics, 'text/calendar');
-    commit(`Plan guardado. Abre el archivo descargado y pulsa «Añadir todo»: ${r.count} alertas, las viejas se reemplazan.`);
+    const how = download('disciplina365-alertas.ics', r.ics, 'text/calendar');
+    commit(how === 'download' ? `Plan guardado. Abre el archivo descargado y pulsa «Añadir todo»: ${r.count} alertas, las viejas se reemplazan.`
+      : `Plan guardado. En el menú que se abre elige Calendario (o «Guardar en Archivos» y ábrelo desde Archivos) y pulsa «Añadir todo»: ${r.count} alertas.`);
   },
   budget: f => {
     const b = { monthlyUSD: Math.max(0, Number(f.monthlyUSD) || 0), dailyRequests: Math.max(0, Math.round(Number(f.dailyRequests) || 0)), maxOutputTokens: Math.min(16000, Math.max(1024, Math.round(Number(f.maxOutputTokens) || 4000))), minSecondsBetween: Math.max(0, Number(f.minSecondsBetween) || 0), regenerations: Math.max(0, Math.min(2, Math.round(Number(f.regenerations) || 0))) };

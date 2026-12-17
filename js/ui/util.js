@@ -27,12 +27,31 @@ export const SOURCE_LABEL = { declarado: 'Declarado', evidencia: 'Con evidencia'
 export function pill(status) { return `<span class="pill ${STATUS_CLASS[status] || ''}">${STATUS_LABEL[status] || esc(status)}</span>`; }
 export function srcPill(src) { return src ? `<span class="pill">${SOURCE_LABEL[src]}</span>` : ''; }
 
+// En el iPhone, una app web instalada en la pantalla de inicio no descarga archivos: se usa la hoja
+// de compartir (Calendario, Archivos, Correo…). En el resto de dispositivos, descarga normal.
+export const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export function download(name, content, type = 'application/json') {
   const blob = new Blob([content], { type });
+  if (isIOS() && typeof File === 'function' && navigator.canShare) {
+    const file = new File([blob], name, { type });
+    if (navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: name }).catch(err => {
+        if (err?.name !== 'AbortError') openBlob(blob);
+      });
+      return 'share';
+    }
+  }
+  if (isIOS()) { openBlob(blob); return 'open'; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return 'download';
+}
+function openBlob(blob) {
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 export function readFile(file) {
